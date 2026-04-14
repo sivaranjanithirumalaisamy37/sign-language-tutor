@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASL Alphabets – SignGaze</title>
+  <meta name="description" content="Learn all 26 ASL fingerspelling alphabet signs with clean hand illustrations.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #F9F5EE;
+      --bg-card: #FFFFFF;
+      --primary: #6D28D9;
+      --primary-lt: #EDE9FE;
+      --secondary: #EA580C;
+      --accent: #0D9488;
+      --text: #1C1917;
+      --text-mid: #57534E;
+      --text-muted: #A8A29E;
+      --border: rgba(109, 40, 217, 0.12);
+      --gradient: linear-gradient(135deg, #6D28D9 0%, #EA580C 100%);
+      --shadow: 0 12px 50px rgba(109, 40, 217, 0.13);
+      --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.07);
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'Outfit', 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ── Top Bar ─────────────────────────────────────── */
+    .topbar {
+      height: 64px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(249, 245, 238, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 22px;
+      border-radius: 50px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.88em;
+      text-decoration: none;
+      transition: all 0.3s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .back-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      transform: translateX(-3px);
+    }
+
+    .topbar-title {
+      font-size: 1.05em;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-title i {
+      color: var(--primary);
+    }
+
+    .progress-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82em;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 160px;
+      height: 6px;
+      background: rgba(109, 40, 217, 0.12);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--gradient);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Split Screen ────────────────────────────────── */
+    .split-screen {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    /* ── LEFT PANEL ──────────────────────────────────── */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 48px;
+      background: linear-gradient(145deg, #F9F5EE 0%, #FFF0E4 100%);
+      position: relative;
+      overflow: hidden;
+      border-right: 1px solid var(--border);
+    }
+
+    /* Decorative background letter */
+    .bg-letter {
+      position: absolute;
+      font-size: 38vw;
+      font-weight: 900;
+      color: rgba(109, 40, 217, 0.04);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+      letter-spacing: -10px;
+      transition: opacity 0.3s;
+    }
+
+    .left-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      width: 100%;
+    }
+
+    .letter-number {
+      font-size: 0.8em;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* Giant letter */
+    .big-letter {
+      font-size: clamp(6em, 18vw, 11em);
+      font-weight: 900;
+      line-height: 1;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200%;
+      animation: shimmer 4s linear infinite;
+      margin-bottom: 16px;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      display: block;
+    }
+
+    .big-letter.switching {
+      opacity: 0;
+      transform: scale(0.85) translateY(-10px);
+    }
+
+    .letter-word {
+      font-size: 1.35em;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .letter-desc {
+      font-size: 0.9em;
+      color: var(--text-muted);
+      font-weight: 400;
+      line-height: 1.7;
+      max-width: 340px;
+      margin: 0 auto 30px;
+    }
+
+    /* Difficulty pill */
+    .difficulty {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 18px;
+      border-radius: 50px;
+      font-size: 0.78em;
+      font-weight: 700;
+      margin-bottom: 36px;
+    }
+
+    .diff-easy {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .diff-medium {
+      background: #FEF9C3;
+      color: #854D0E;
+    }
+
+    .diff-hard {
+      background: #FCE7F3;
+      color: #9D174D;
+    }
+
+    /* Navigation */
+    .nav-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      color: var(--primary);
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .letter-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 280px;
+      margin-top: 28px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(109, 40, 217, 0.15);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .dot.active {
+      background: var(--primary);
+      transform: scale(1.4);
+    }
+
+    .dot.done {
+      background: var(--accent);
+    }
+
+    /* Keyboard hint */
+    .key-hint {
+      margin-top: 22px;
+      font-size: 0.75em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .key {
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.9em;
+      font-weight: 600;
+      color: var(--text-mid);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ── RIGHT PANEL ─────────────────────────────────── */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 48px;
+      background: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .right-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 20%, rgba(109, 40, 217, 0.05) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 20% 80%, rgba(234, 88, 12, 0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      z-index: 1;
+      background: var(--bg);
+      border-radius: 32px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .canvas-wrap.switching {
+      opacity: 0;
+      transform: translateX(20px) scale(0.95);
+    }
+
+    #handImage {
+      display: block;
+      transition: all 0.3s ease;
+      filter: drop-shadow(0 12px 24px rgba(109, 40, 217, 0.15));
+    }
+
+    .sign-label {
+      margin-top: 22px;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .sign-label h3 {
+      font-size: 1.25em;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .sign-label p {
+      font-size: 0.85em;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .practice-badge {
+      margin-top: 16px;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      border-radius: 50px;
+      background: var(--primary-lt);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.85em;
+      border: 1px solid rgba(109, 40, 217, 0.2);
+      cursor: pointer;
+      transition: all 0.3s;
+      animation: practicePulse 3s ease-in-out infinite;
+    }
+
+    .practice-badge:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ── Keyframes ───────────────────────────────────── */
+    @keyframes shimmer {
+      0% {
+        background-position: 0%
+      }
+
+      100% {
+        background-position: 200%
+      }
+    }
+
+    @keyframes practicePulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(109, 40, 217, 0)
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(109, 40, 217, 0.08)
+      }
+    }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media(max-width:900px) {
+      .split-screen {
+        grid-template-columns: 1fr;
+        overflow: auto;
+      }
+
+      html,
+      body {
+        overflow: auto;
+      }
+
+      .left-panel,
+      .right-panel {
+        padding: 32px 24px;
+        min-height: 50vh;
+      }
+
+      .progress-track {
+        width: 100px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <a href="learning.html" class="back-btn">
+      <i class="fa-solid fa-arrow-left"></i> Back
+    </a>
+    <div class="topbar-title">
+      <i class="fa-solid fa-hand-sparkles"></i>
+      ASL Alphabet
+    </div>
+    <div class="progress-bar-wrap">
+      <span id="progressLabel">1 / 26</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:3.8%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split Screen -->
+  <div class="split-screen">
+
+    <!-- LEFT: Letter Info -->
+    <div class="left-panel">
+      <div class="bg-letter" id="bgLetter">A</div>
+
+      <div class="left-content">
+        <div class="letter-number" id="letterNumber">Letter 1 of 26</div>
+        <span class="big-letter" id="bigLetter">A</span>
+        <div class="letter-word" id="letterWord">Apple</div>
+        <p class="letter-desc" id="letterDesc">Make a fist with your dominant hand. Tuck your fingers and rest your
+          thumb against the side of your index finger.</p>
+        <div class="difficulty diff-easy" id="diffBadge"><i class="fa-solid fa-circle-check"></i> Easy</div>
+
+        <div class="nav-row">
+          <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button class="nav-btn" id="nextBtn" onclick="navigate(1)">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="letter-dots" id="letterDots"></div>
+
+        <div class="key-hint">
+          <i class="fa-solid fa-keyboard"></i>
+          Use <span class="key">←</span> <span class="key">→</span> arrow keys to navigate
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Hand Illustration -->
+    <div class="right-panel">
+      <div class="canvas-wrap" id="canvasWrap">
+        <img id="handImage" src="" alt="ASL Sign" style="width:260px; height:300px; object-fit:contain;">
+      </div>
+      <div class="sign-label">
+        <h3 id="signLabelH">ASL Sign: A</h3>
+        <p id="signLabelP">Fingerspelling the letter A</p>
+      </div>
+      <div class="practice-badge" id="practiceBadge" onclick="startPractice()">
+        <i class="fa-solid fa-camera"></i> Practice with Camera
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════
+       LETTER DATA DEFINITIONS
+    ═══════════════════════════════════════════════════ */
+    const LETTER_DATA = [
+      { l: 'A', word: 'Apple', diff: 'easy', desc: 'Make a fist. Thumb rests beside the index finger.' },
+      { l: 'B', word: 'Ball', diff: 'easy', desc: 'Four fingers straight up and together. Thumb folds across the palm.' },
+      { l: 'C', word: 'Cat', diff: 'easy', desc: 'Curve all fingers and thumb into a C shape, as if holding a cup.' },
+      { l: 'D', word: 'Dog', diff: 'medium', desc: 'Index finger points up. Other three fingers touch the thumb creating a circle.' },
+      { l: 'E', word: 'Elephant', diff: 'medium', desc: 'All fingers bend forward and curl down. Thumb tucks under bent fingers.' },
+      { l: 'F', word: 'Fish', diff: 'medium', desc: 'Index finger and thumb touch to make a small circle. Other three fingers point up.' },
+      { l: 'G', word: 'Grape', diff: 'medium', desc: 'Index and thumb point to the side (like pointing sideways). Hand horizontal.' },
+      { l: 'H', word: 'Hat', diff: 'medium', desc: 'Index and middle fingers point sideways together. Hand horizontal.' },
+      { l: 'I', word: 'Ice', diff: 'easy', desc: 'Pinky finger points straight up. All other fingers fold into a fist.' },
+      { l: 'J', word: 'Jar', diff: 'medium', desc: 'Start with pinky up (I) then trace a J shape downward with your wrist.' },
+      { l: 'K', word: 'Kite', diff: 'hard', desc: 'Index points up, middle points diagonally up. Thumb touches middle finger from below.' },
+      { l: 'L', word: 'Lion', diff: 'easy', desc: 'Index finger points straight up. Thumb extends out to form an L shape.' },
+      { l: 'M', word: 'Moon', diff: 'hard', desc: 'Three fingers fold down over the tucked thumb. Pinky stays in fist.' },
+      { l: 'N', word: 'Nest', diff: 'hard', desc: 'Index and middle fingers fold over the tucked thumb. Ring and pinky in fist.' },
+      { l: 'O', word: 'Orange', diff: 'easy', desc: 'All fingers and thumb curve around to form a large O shape.' },
+      { l: 'P', word: 'Pencil', diff: 'hard', desc: 'Like K but the entire hand points downward toward the floor.' },
+      { l: 'Q', word: 'Queen', diff: 'hard', desc: 'Like G (sideways point) but the hand is tilted downward.' },
+      { l: 'R', word: 'Rain', diff: 'medium', desc: 'Index and middle fingers cross over each other and point upward.' },
+      { l: 'S', word: 'Sun', diff: 'easy', desc: 'Close your fist tightly. Thumb wraps over the front of all four fingers.' },
+      { l: 'T', word: 'Tree', diff: 'medium', desc: 'Make a fist. Tuck thumb between index and middle finger.' },
+      { l: 'U', word: 'Umbrella', diff: 'easy', desc: 'Index and middle fingers extend upward side by side, held close together.' },
+      { l: 'V', word: 'Violin', diff: 'easy', desc: 'Index and middle fingers spread apart in a V or peace sign shape.' },
+      { l: 'W', word: 'Water', diff: 'easy', desc: 'Index, middle, and ring fingers all spread up in a W shape.' },
+      { l: 'X', word: 'X-Ray', diff: 'medium', desc: 'Index finger bends at the knuckle into a hook or crooked shape.' },
+      { l: 'Y', word: 'Yellow', diff: 'easy', desc: 'Thumb and pinky extend out on opposite sides. Other fingers fold in.' },
+      { l: 'Z', word: 'Zebra', diff: 'medium', desc: 'Index finger points out and traces the letter Z shape in the air.' },
+    ];
+
+    /* Images are loaded directly from Wikimedia Commons SVGs in updateUI */
+
+    /* ═══════════════════════════════════════════════════
+       NAVIGATION
+    ═══════════════════════════════════════════════════ */
+    let currentIdx = 0;
+    const seen = new Set([0]);
+
+    function buildDots() {
+      const wrap = document.getElementById('letterDots');
+      LETTER_DATA.forEach((d, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dot.title = d.l;
+        dot.addEventListener('click', () => goTo(i));
+        dot.id = 'dot' + i;
+        wrap.appendChild(dot);
+      });
+    }
+
+    function goTo(idx, animate = true) {
+      if (idx < 0 || idx >= LETTER_DATA.length) return;
+      const prev = currentIdx;
+      currentIdx = idx;
+      seen.add(idx);
+
+      const d = LETTER_DATA[idx];
+
+      if (animate) {
+        document.getElementById('bigLetter').classList.add('switching');
+        document.getElementById('canvasWrap').classList.add('switching');
+        setTimeout(() => {
+          updateUI(d, idx);
+          document.getElementById('bigLetter').classList.remove('switching');
+          document.getElementById('canvasWrap').classList.remove('switching');
+        }, 280);
+      } else {
+        updateUI(d, idx);
+      }
+    }
+
+    function updateUI(d, idx) {
+      document.getElementById('bigLetter').textContent = d.l;
+      document.getElementById('bgLetter').textContent = d.l;
+      document.getElementById('letterWord').textContent = 'As in: ' + d.word;
+      document.getElementById('letterDesc').textContent = d.desc;
+      document.getElementById('letterNumber').textContent = `Letter ${idx + 1} of 26`;
+      document.getElementById('signLabelH').textContent = `ASL Sign: ${d.l}`;
+      document.getElementById('signLabelP').textContent = `Fingerspelling the letter ${d.l}`;
+
+      const dBadge = document.getElementById('diffBadge');
+      dBadge.className = 'difficulty diff-' + d.diff;
+      const icons = { easy: 'fa-circle-check', medium: 'fa-circle-half-stroke', hard: 'fa-fire' };
+      const labels = { easy: 'Easy', medium: 'Medium', hard: 'Challenging' };
+      dBadge.innerHTML = `<i class="fa-solid ${icons[d.diff]}"></i> ${labels[d.diff]}`;
+
+      // Progress
+      const pct = ((idx + 1) / 26 * 100).toFixed(1);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressLabel').textContent = `${idx + 1} / 26`;
+
+      // Dots
+      document.querySelectorAll('.dot').forEach((dot, i) => {
+        dot.className = 'dot' + (i === idx ? ' active' : seen.has(i) && i !== idx ? ' done' : '');
+      });
+
+      // Nav buttons
+      document.getElementById('prevBtn').disabled = idx === 0;
+      document.getElementById('nextBtn').disabled = idx === 25;
+
+      // Load hand sign
+      document.getElementById('handImage').src = `https://commons.wikimedia.org/wiki/Special:FilePath/Sign_language_${d.l}.svg`;
+    }
+
+    function navigate(dir) { goTo(currentIdx + dir); }
+
+    function startPractice() {
+      const currentLetter = LETTER_DATA[currentIdx].l;
+      window.location.href = `practice.html?letter=${currentLetter}`;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') navigate(1);
+      if (e.key === 'ArrowLeft') navigate(-1);
+    });
+
+    /* ── Init ─── */
+    buildDots();
+    goTo(0, false);
+  </script>
+</body>
+
+</html>

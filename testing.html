@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testing Module - SignGaze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:         #F9F5EE;
+      --bg-alt:     #FFF8F0;
+      --bg-card:    #FFFFFF;
+      --primary:    #6D28D9;
+      --primary-lt: #EDE9FE;
+      --secondary:  #EA580C;
+      --secondary-lt:#FFF0E4;
+      --accent:     #0D9488;
+      --accent-lt:  #CCFBF1;
+      --text:       #1C1917;
+      --text-mid:   #57534E;
+      --text-muted: #A8A29E;
+      --border:     rgba(109,40,217,0.1);
+      --gradient:   linear-gradient(135deg, #6D28D9 0%, #EA580C 100%);
+      --shadow-sm:  0 4px 20px rgba(0,0,0,0.06);
+      --shadow:     0 12px 50px rgba(109,40,217,0.14);
+      --success:    #10B981;
+      --error:      #EF4444;
+    }
+
+    body {
+      font-family: 'Outfit', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 100px 40px 80px;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.5s ease both; }
+
+    /* ── Back Button ── */
+    .back-btn {
+      position: fixed;
+      top: 28px; left: 32px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      padding: 11px 24px;
+      border-radius: 50px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9em;
+      transition: all 0.3s;
+      z-index: 1000;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      border: 1.5px solid var(--border);
+    }
+    .back-btn:hover {
+      background: var(--primary); color: white; border-color: var(--primary);
+      transform: translateX(-4px); box-shadow: 0 8px 24px rgba(109,40,217,0.28);
+    }
+
+    /* ── Category Selection ── */
+    .view-categories { max-width: 1300px; margin: 0 auto; }
+    .page-header { text-align: center; margin-bottom: 70px; }
+    .page-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78em; font-weight: 700; color: var(--accent);
+      letter-spacing: 3px; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .page-eyebrow::before, .page-eyebrow::after {
+      content:''; display:block; width:24px; height:2px;
+      background: var(--accent); border-radius:2px;
+    }
+    .page-header h1 {
+      font-size: clamp(2.2em, 5vw, 3.4em); font-weight: 900; letter-spacing: -1.5px;
+      margin-bottom: 14px; background: var(--gradient);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .page-header p { color: var(--text-muted); font-size: 1.1em; line-height: 1.7; }
+
+    .test-categories {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px;
+    }
+    .test-card {
+      background: var(--bg-card); border-radius: 24px; padding: 40px;
+      border: 1.5px solid var(--border); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative; overflow: hidden; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column;
+    }
+    .test-card:hover { transform: translateY(-8px); box-shadow: var(--shadow); }
+    .test-icon-wrap {
+      width: 70px; height: 70px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2em; margin-bottom: 24px; transition: transform 0.4s;
+    }
+    .test-card:hover .test-icon-wrap { transform: scale(1.1) rotate(-8deg); }
+    .ti-violet { background: var(--primary-lt); color: var(--primary); }
+    .ti-orange  { background: var(--secondary-lt); color: var(--secondary); }
+    .ti-teal    { background: var(--accent-lt); color: var(--accent); }
+    .ti-rose    { background: #FCE7F3; color: #DB2777; }
+
+    .test-title { font-size: 1.5em; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .test-desc  { color: var(--text-muted); font-size: 0.95em; line-height: 1.6; margin-bottom: 24px; flex-grow: 1; }
+    .test-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 20px; border-top: 1px solid var(--border);
+      color: var(--text-mid); font-size: 0.85em; font-weight: 600; margin-bottom: 24px;
+    }
+    .test-meta div { display: flex; align-items: center; gap: 6px; }
+    .test-meta i { color: var(--primary); }
+
+    .start-test-btn {
+      width: 100%; border: none; padding: 14px; border-radius: 12px;
+      font-size: 1em; font-weight: 700; cursor: pointer;
+      display: flex; justify-content: center; align-items: center; gap: 8px; transition: all 0.3s;
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-ready { background: var(--primary-lt); color: var(--primary); box-shadow: inset 0 0 0 1px rgba(109,40,217,0.2); }
+    .test-card:hover .btn-ready { background: var(--gradient); color: white; box-shadow: 0 4px 15px rgba(109,40,217,0.3); }
+    .btn-rose { background: #FCE7F3; color: #DB2777; box-shadow: inset 0 0 0 1px rgba(219,39,119,0.2); }
+    .test-card:hover .btn-rose { background: linear-gradient(135deg, #DB2777, #9333EA); color: white; }
+
+    /* ── Level Selection ── */
+    .view-levels { display: none; max-width: 1000px; margin: 0 auto; text-align: center; }
+    .level-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 50px; }
+    .level-card {
+      background: var(--bg-card); border-radius: 24px; padding: 40px 30px;
+      border: 1.5px solid var(--border); box-shadow: var(--shadow-sm); cursor: pointer; transition: all 0.3s;
+    }
+    .level-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: var(--shadow); }
+    .level-icon { font-size: 3em; margin-bottom: 20px; }
+    .level-card.easy-card   .level-icon { color: #10B981; }
+    .level-card.medium-card .level-icon { color: #F59E0B; }
+    .level-card.hard-card   .level-icon { color: #EF4444; }
+    .level-title { font-size: 1.6em; font-weight: 800; margin-bottom: 10px; }
+    .level-desc  { color: var(--text-muted); font-size: 0.95em; margin-bottom: 20px; }
+    .level-stats {
+      font-size: 0.85em; font-weight: 700; color: var(--text-mid);
+      background: var(--bg); padding: 8px 16px; border-radius: 20px; display: inline-block;
+    }
+
+    /* ── Active Quiz ── */
+    .view-quiz { display: none; max-width: 900px; margin: 0 auto; }
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-card); padding: 20px 30px; border-radius: 20px;
+      border: 1.5px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 40px;
+    }
+    .quiz-stats { display: flex; gap: 24px; align-items: center; }
+    .stat-badge {
+      display: flex; align-items: center; gap: 8px; background: var(--bg);
+      padding: 8px 16px; border-radius: 12px; font-weight: 700; font-size: 0.95em; color: var(--text);
+    }
+    .stat-badge i { color: var(--primary); }
+    .score-badge i { color: var(--secondary); }
+    .progress-container { flex-grow: 1; margin: 0 40px; }
+    .progress-text { display: flex; justify-content: space-between; font-size: 0.8em; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+    .progress-bar { width: 100%; height: 8px; background: rgba(109,40,217,0.1); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--gradient); border-radius: 4px; transition: width 0.4s ease; }
+
+    .quiz-body { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    .image-container {
+      background: var(--bg-card); border-radius: 24px; padding: 30px;
+      border: 1.5px solid var(--border); box-shadow: var(--shadow);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 400px; position: relative; overflow: hidden;
+    }
+    #quizImage {
+      max-width: 100%; max-height: 320px; object-fit: contain;
+      filter: drop-shadow(0 15px 25px rgba(0,0,0,0.1)); animation: fadeIn 0.4s ease; display: none;
+    }
+    #quizSprite {
+      width: 240px; height: 240px;
+      background-size: 200% 300%; background-repeat: no-repeat;
+      border-radius: 16px; filter: drop-shadow(0 12px 24px rgba(109,40,217,0.1));
+      transition: background-position 0.2s; display: none;
+    }
+    /* Common Words sprite container — crops out labels at bottom */
+    #quizWordsWrap {
+      width: 260px; height: 180px;
+      overflow: hidden; border-radius: 14px;
+      display: none;
+      filter: drop-shadow(0 12px 24px rgba(13,148,136,0.15));
+    }
+    #quizWordsSprite {
+      width: 260px; height: 245px;
+      background-repeat: no-repeat;
+      transition: background-position 0.2s;
+      filter: contrast(1.15) brightness(1.05);
+    }
+
+    .question-prompt {
+      position: absolute; bottom: 16px;
+      background: var(--text); color: white;
+      padding: 10px 24px; border-radius: 50px;
+      font-weight: 700; font-size: 0.9em; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .options-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .option-btn {
+      background: var(--bg-card); border: 2px solid var(--border); padding: 20px 24px;
+      border-radius: 16px; font-size: 1.1em; font-weight: 700; color: var(--text); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: all 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.02); text-align: left;
+      font-family: 'Outfit', sans-serif;
+    }
+    .option-btn:hover { border-color: var(--primary); transform: translateX(5px); box-shadow: 0 8px 20px rgba(109,40,217,0.1); }
+    .option-label {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--bg); color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center; font-size: 0.8em; font-weight: 800; flex-shrink: 0;
+    }
+    .option-btn:hover .option-label { background: var(--primary-lt); color: var(--primary); }
+    .option-btn.correct { background: #ECFDF5; border-color: var(--success); color: #065F46; }
+    .option-btn.correct .option-label { background: var(--success); color: white; }
+    .option-btn.wrong   { background: #FEF2F2; border-color: var(--error); color: #991B1B; }
+    .option-btn.wrong   .option-label { background: var(--error); color: white; }
+    .option-btn:disabled { cursor: not-allowed; pointer-events: none; }
+
+    /* ── Results ── */
+    .view-results { display: none; max-width: 600px; margin: 0 auto; text-align: center; }
+    .results-card { background: var(--bg-card); border-radius: 32px; padding: 60px 40px; border: 1.5px solid var(--border); box-shadow: var(--shadow); }
+    .score-circle {
+      width: 180px; height: 180px; border-radius: 50%; background: var(--gradient);
+      margin: 0 auto 30px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 20px 40px rgba(109,40,217,0.3); position: relative;
+    }
+    .score-circle::before { content:''; position:absolute; inset:5px; background:var(--bg-card); border-radius:50%; }
+    .score-content { position:relative; z-index:1; color:var(--text); }
+    .score-number {
+      font-size: 3.5em; font-weight: 900; line-height: 1;
+      background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .score-label { font-size:0.9em; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:2px; margin-top:5px; }
+    .results-title { font-size:2em; font-weight:800; margin-bottom:15px; }
+    .results-desc  { color:var(--text-muted); font-size:1.1em; margin-bottom:40px; line-height:1.6; }
+    .results-actions { display:flex; gap:20px; justify-content:center; }
+    .btn-primary {
+      padding: 16px 32px; border-radius: 12px; font-weight: 700; font-size: 1em;
+      background: var(--primary); color: white; border: none; cursor: pointer; transition: all 0.3s;
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-primary:hover { background: #5B21B6; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(109,40,217,0.4); }
+    .btn-secondary {
+      padding: 16px 32px; border-radius: 12px; font-weight: 700; font-size: 1em;
+      background: var(--bg); color: var(--text); border: 2px solid var(--border); cursor: pointer; transition: all 0.3s;
+      font-family: 'Outfit', sans-serif;
+    }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+    @media (max-width: 800px) {
+      .quiz-body { grid-template-columns: 1fr; }
+      .image-container { height: 300px; }
+      .progress-container { display: none; }
+      .quiz-header { flex-direction: column; gap: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Back Button -->
+  <button id="backBtn" class="back-btn" onclick="handleBack()">
+    <i class="fa-solid fa-arrow-left"></i> <span id="backBtnText">Back to Dashboard</span>
+  </button>
+
+  <!-- STATE 1: CATEGORY SELECTION -->
+  <div id="viewCategories" class="view-categories fade-in">
+    <div class="page-header">
+      <div class="page-eyebrow">Challenge Yourself</div>
+      <h1>Testing Module</h1>
+      <p>Test your sign language knowledge, track your accuracy, and level up your skills.</p>
+    </div>
+
+    <div class="test-categories">
+      <!-- Alphabet Quiz -->
+      <div class="test-card">
+        <div class="test-icon-wrap ti-violet"><i class="fa-solid fa-spell-check"></i></div>
+        <h3 class="test-title">Alphabet Quiz</h3>
+        <p class="test-desc">Test your knowledge of A–Z sign language with fluid, interactive questions.</p>
+        <div class="test-meta">
+          <div><i class="fa-solid fa-layer-group"></i> 3 Levels</div>
+          <div><i class="fa-solid fa-star"></i> High Score</div>
+        </div>
+        <button class="start-test-btn btn-ready" onclick="showLevelSelection('Alphabet')">
+          <i class="fa-solid fa-play"></i> Start Quiz
+        </button>
+      </div>
+
+      <!-- Relationships Quiz -->
+      <div class="test-card">
+        <div class="test-icon-wrap ti-orange"><i class="fa-solid fa-people-group"></i></div>
+        <h3 class="test-title">Relationships</h3>
+        <p class="test-desc">Can you correctly identify signs for Mom, Dad, Sister, Brother, and Grandparents?</p>
+        <div class="test-meta">
+          <div><i class="fa-solid fa-layer-group"></i> 3 Levels</div>
+          <div><i class="fa-solid fa-star"></i> High Score</div>
+        </div>
+        <button class="start-test-btn btn-ready" onclick="showLevelSelection('Relationships')">
+          <i class="fa-solid fa-play"></i> Start Quiz
+        </button>
+      </div>
+
+      <!-- Common Words Quiz -->
+      <div class="test-card">
+        <div class="test-icon-wrap ti-teal"><i class="fa-solid fa-comments"></i></div>
+        <h3 class="test-title">Common Words</h3>
+        <p class="test-desc">Identify everyday signs — Hello, Help, Eat, Drink, Stop, and more! A tough vocabulary test.</p>
+        <div class="test-meta">
+          <div><i class="fa-solid fa-layer-group"></i> 3 Levels</div>
+          <div><i class="fa-solid fa-star"></i> High Score</div>
+        </div>
+        <button class="start-test-btn btn-ready" onclick="showLevelSelection('Common Words')">
+          <i class="fa-solid fa-play"></i> Start Quiz
+        </button>
+      </div>
+
+      <!-- Master Challenge -->
+      <div class="test-card" style="border-color: rgba(219,39,119,0.25);">
+        <div class="test-icon-wrap ti-rose"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h3 class="test-title">Master Challenge</h3>
+        <p class="test-desc">A difficult mix of alphabets and common words. Prove your absolute mastery of ASL!</p>
+        <div class="test-meta">
+          <div><i class="fa-solid fa-layer-group"></i> 3 Levels</div>
+          <div><i class="fa-solid fa-star"></i> High Score</div>
+        </div>
+        <button class="start-test-btn btn-rose" onclick="showLevelSelection('Master Challenge')">
+          <i class="fa-solid fa-play"></i> Start Quiz
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATE 2: LEVEL SELECTION -->
+  <div id="viewLevels" class="view-levels fade-in">
+    <div class="page-header">
+      <div class="page-eyebrow" id="levelEyebrow">Alphabet Quiz</div>
+      <h1>Select Difficulty</h1>
+      <p>Choose your challenge level to begin.</p>
+    </div>
+    <div class="level-grid">
+      <div class="level-card easy-card" onclick="startQuiz('easy')">
+        <div class="level-icon"><i class="fa-solid fa-seedling"></i></div>
+        <h3 class="level-title">Easy</h3>
+        <p class="level-desc">Great for beginners warming up.</p>
+        <div class="level-stats" id="statEasy">5 Questions</div>
+      </div>
+      <div class="level-card medium-card" onclick="startQuiz('medium')">
+        <div class="level-icon"><i class="fa-solid fa-fire"></i></div>
+        <h3 class="level-title">Medium</h3>
+        <p class="level-desc">Test your recall speed and accuracy.</p>
+        <div class="level-stats" id="statMedium">10 Questions</div>
+      </div>
+      <div class="level-card hard-card" onclick="startQuiz('hard')">
+        <div class="level-icon"><i class="fa-solid fa-bolt"></i></div>
+        <h3 class="level-title">Hard</h3>
+        <p class="level-desc">A rigorous test of true mastery.</p>
+        <div class="level-stats" id="statHard">15 Questions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATE 3: ACTIVE QUIZ -->
+  <div id="viewQuiz" class="view-quiz fade-in">
+    <div class="quiz-header">
+      <div class="quiz-stats">
+        <div class="stat-badge" id="quizLevelBadge"><i class="fa-solid fa-fire"></i> Medium Level</div>
+      </div>
+      <div class="progress-container">
+        <div class="progress-text">
+          <span>Question <span id="qCurrent">1</span> of <span id="qTotal">10</span></span>
+          <span id="pctText">10%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="qProgressFill"></div>
+        </div>
+      </div>
+      <div class="quiz-stats">
+        <div class="stat-badge score-badge"><i class="fa-solid fa-star"></i> Score: <span id="qScore">0</span></div>
+      </div>
+    </div>
+
+    <div class="quiz-body">
+      <div class="image-container fade-in">
+        <!-- Alphabet SVG -->
+        <img id="quizImage" src="" alt="ASL Sign">
+        <!-- Relationships sprite sheet -->
+        <div id="quizSprite"></div>
+        <!-- Common Words sprite (text masked by overflow:hidden) -->
+        <div id="quizWordsWrap">
+          <div id="quizWordsSprite"></div>
+        </div>
+        <div class="question-prompt" id="questionPrompt">What letter is this?</div>
+      </div>
+      <div class="options-grid fade-in" id="optionsContainer"></div>
+    </div>
+  </div>
+
+  <!-- STATE 4: RESULTS -->
+  <div id="viewResults" class="view-results fade-in">
+    <div class="results-card">
+      <div class="score-circle">
+        <div class="score-content">
+          <div class="score-number" id="resScore">8</div>
+          <div class="score-label">out of <span id="resTotal">10</span></div>
+        </div>
+      </div>
+      <h2 class="results-title" id="resTitle">Great Job!</h2>
+      <p class="results-desc" id="resDesc">You show a solid understanding. Keep practicing to reach perfection!</p>
+      <div class="results-actions">
+        <button class="btn-secondary" onclick="resetToCategories()">All Quizzes</button>
+        <button class="btn-primary" onclick="playAgain()">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── STATE ──────────────────────────────────────────
+    const views = {
+      categories: document.getElementById('viewCategories'),
+      levels:     document.getElementById('viewLevels'),
+      quiz:       document.getElementById('viewQuiz'),
+      results:    document.getElementById('viewResults')
+    };
+
+    let currentState    = 'categories';
+    let currentCategory = '';
+    let currentLevel    = '';
+    let quizSequence    = [];
+    let currentQIndex   = 0;
+    let score           = 0;
+    let totalQuestions  = 0;
+
+    // ── DATA ───────────────────────────────────────────
+    const ALPHABETS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+    const RELATIONSHIPS = [
+      { name: 'Mom',     bgPos: '0% 0%'   },
+      { name: 'Dad',     bgPos: '100% 0%' },
+      { name: 'Sister',  bgPos: '0% 50%'  },
+      { name: 'Brother', bgPos: '100% 50%'},
+      { name: 'Grandma', bgPos: '0% 100%' },
+      { name: 'Grandpa', bgPos: '100% 100%'}
+    ];
+
+    // 18 common words from the user's chart
+    // Image is 4 cols × 5 rows (row 0 has 2 entries centered, rows 1-4 have 4 each)
+    // Layout: Row0: Hello(col0), My Name Is(col1-skip), Thank You(col2)
+    //         Row1: Yes, No, Help, I Love You
+    //         Row2: Please, Sorry, Stop, Pain
+    //         Row3: Eat, Drink, More, Bathroom
+    //         Row4: How, What, Where, When
+    // We use background-size: 400% 500% (4 cols, 5 rows)
+    // x% = col/(cols-1)*100, y% = row/(rows-1)*100
+    const COMMON_WORDS = [
+      { name: 'Hello',      bgPos: '0% 0%'      },  // row0 col0
+      { name: 'Thank You',  bgPos: '100% 0%'    },  // row0 col3
+      { name: 'Yes',        bgPos: '0% 25%'     },  // row1 col0
+      { name: 'No',         bgPos: '33.33% 25%' },  // row1 col1
+      { name: 'Help',       bgPos: '66.66% 25%' },  // row1 col2
+      { name: 'I Love You', bgPos: '100% 25%'   },  // row1 col3
+      { name: 'Please',     bgPos: '0% 50%'     },  // row2 col0
+      { name: 'Sorry',      bgPos: '33.33% 50%' },  // row2 col1
+      { name: 'Stop',       bgPos: '66.66% 50%' },  // row2 col2
+      { name: 'Pain',       bgPos: '100% 50%'   },  // row2 col3
+      { name: 'Eat',        bgPos: '0% 75%'     },  // row3 col0
+      { name: 'Drink',      bgPos: '33.33% 75%' },  // row3 col1
+      { name: 'More',       bgPos: '66.66% 75%' },  // row3 col2
+      { name: 'Bathroom',   bgPos: '100% 75%'   },  // row3 col3
+      { name: 'How',        bgPos: '0% 100%'    },  // row4 col0
+      { name: 'What',       bgPos: '33.33% 100%'},  // row4 col1
+      { name: 'Where',      bgPos: '66.66% 100%'},   // row4 col2
+      { name: 'When',       bgPos: '100% 100%'  }   // row4 col3
+    ];
+
+    const IMG_REL   = "url('file:///C:/Users/Siva%20Ranjani/.gemini/antigravity/brain/8a8f1e5d-ca5b-4f22-9116-6abd626c9593/media__1775824544542.png')";
+    const IMG_WORDS = "url('file:///C:/Users/Siva%20Ranjani/.gemini/antigravity/brain/ba48ed4f-8ddc-45d7-b777-d55c2f1c0c1e/media__1775878473007.png')";
+
+    // ── VIEW SWITCHING ──────────────────────────────────
+    function switchView(name) {
+      Object.values(views).forEach(v => v.style.display = 'none');
+      views[name].style.display = 'block';
+      currentState = name;
+      updateBackBtn();
+    }
+
+    function updateBackBtn() {
+      const span = document.getElementById('backBtnText');
+      if (currentState === 'categories') {
+        span.textContent = 'Back to Dashboard';
+      } else if (currentState === 'levels') {
+        span.textContent = 'Back to Quizzes';
+      } else if (currentState === 'quiz') {
+        span.textContent = 'Quit Quiz';
+      } else {
+        span.textContent = 'Back to Quizzes';
+      }
+    }
+
+    function handleBack() {
+      if (currentState === 'categories') {
+        window.location.href = 'dashboard.html';
+      } else if (currentState === 'levels') {
+        resetToCategories();
+      } else if (currentState === 'quiz') {
+        if (confirm("Quit the quiz? Your progress will be lost.")) resetToCategories();
+      } else {
+        resetToCategories();
+      }
+    }
+
+    function resetToCategories() { switchView('categories'); }
+    function playAgain()         { startQuiz(currentLevel); }
+
+    // ── LEVEL SELECTION ─────────────────────────────────
+    function showLevelSelection(category) {
+      currentCategory = category;
+      document.getElementById('levelEyebrow').textContent = category + ' Quiz';
+
+      const counts = {
+        'Alphabet':        { easy: 5,  medium: 10, hard: 15 },
+        'Relationships':   { easy: 3,  medium: 5,  hard: 6  },
+        'Common Words':    { easy: 5,  medium: 10, hard: 15 },
+        'Master Challenge':{ easy: 10, medium: 15, hard: 25 }
+      }[category] || { easy: 5, medium: 10, hard: 15 };
+
+      document.getElementById('statEasy').textContent   = counts.easy   + ' Questions';
+      document.getElementById('statMedium').textContent = counts.medium + ' Questions';
+      document.getElementById('statHard').textContent   = counts.hard   + ' Questions';
+
+      switchView('levels');
+    }
+
+    // ── START QUIZ ───────────────────────────────────────
+    function startQuiz(level) {
+      currentLevel  = level;
+      score         = 0;
+      currentQIndex = 0;
+
+      const countMap = {
+        'Alphabet':        { easy: 5,  medium: 10, hard: 15 },
+        'Relationships':   { easy: 3,  medium: 5,  hard: 6  },
+        'Common Words':    { easy: 5,  medium: 10, hard: 15 },
+        'Master Challenge':{ easy: 10, medium: 15, hard: 25 }
+      };
+      totalQuestions = (countMap[currentCategory] || countMap['Alphabet'])[level];
+
+      const icons = { easy: 'fa-seedling', medium: 'fa-fire', hard: 'fa-bolt' };
+      document.getElementById('quizLevelBadge').innerHTML =
+        `<i class="fa-solid ${icons[level]}"></i> ${level[0].toUpperCase() + level.slice(1)} Level`;
+
+      generateSequence();
+      switchView('quiz');
+      renderQuestion();
+    }
+
+    // ── GENERATE QUESTION POOL ───────────────────────────
+    function generateSequence() {
+      const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+
+      if (currentCategory === 'Alphabet') {
+        quizSequence = shuffle(ALPHABETS)
+          .slice(0, totalQuestions)
+          .map(l => ({ type: 'Alphabet', data: l, correct: l }));
+
+      } else if (currentCategory === 'Relationships') {
+        quizSequence = shuffle(RELATIONSHIPS)
+          .slice(0, totalQuestions)
+          .map(r => ({ type: 'Relationships', data: r, correct: r.name }));
+
+      } else if (currentCategory === 'Common Words') {
+        quizSequence = shuffle(COMMON_WORDS)
+          .slice(0, totalQuestions)
+          .map(w => ({ type: 'Common Words', data: w, correct: w.name }));
+
+      } else if (currentCategory === 'Master Challenge') {
+        const pool = [
+          ...ALPHABETS.map(l  => ({ type: 'Alphabet',     data: l, correct: l      })),
+          ...COMMON_WORDS.map(w => ({ type: 'Common Words', data: w, correct: w.name }))
+        ];
+        quizSequence = shuffle(pool).slice(0, totalQuestions);
+      }
+    }
+
+    // ── RENDER ONE QUESTION ──────────────────────────────
+    function renderQuestion() {
+      const item  = quizSequence[currentQIndex];
+      const qType = item.type;
+
+      // Progress
+      document.getElementById('qCurrent').textContent    = currentQIndex + 1;
+      document.getElementById('qTotal').textContent      = totalQuestions;
+      document.getElementById('qScore').textContent      = score;
+      const pct = (currentQIndex / totalQuestions) * 100;
+      document.getElementById('qProgressFill').style.width = pct + '%';
+      document.getElementById('pctText').textContent    = Math.round(pct) + '%';
+
+      const imgEl       = document.getElementById('quizImage');
+      const spriteEl    = document.getElementById('quizSprite');
+      const wordsWrapEl = document.getElementById('quizWordsWrap');
+      const wordsSprEl  = document.getElementById('quizWordsSprite');
+      const promptEl    = document.getElementById('questionPrompt');
+
+      // Hide all media elements first
+      imgEl.style.display      = 'none';
+      spriteEl.style.display   = 'none';
+      wordsWrapEl.style.display = 'none';
+
+      if (qType === 'Alphabet') {
+        promptEl.textContent   = 'What letter is this?';
+        imgEl.style.display    = 'block';
+        imgEl.src = `https://commons.wikimedia.org/wiki/Special:FilePath/Sign_language_${item.data}.svg`;
+        imgEl.style.animation  = 'none'; imgEl.offsetHeight; imgEl.style.animation = 'fadeIn 0.4s ease';
+
+      } else if (qType === 'Relationships') {
+        promptEl.textContent   = 'Which relationship is this?';
+        spriteEl.style.display = 'block';
+        spriteEl.style.backgroundImage    = IMG_REL;
+        spriteEl.style.backgroundSize     = '200% 300%';
+        spriteEl.style.backgroundPosition = item.data.bgPos;
+        spriteEl.style.animation = 'none'; spriteEl.offsetHeight; spriteEl.style.animation = 'fadeIn 0.4s ease';
+
+      } else if (qType === 'Common Words') {
+        promptEl.textContent    = 'Which common word is this?';
+        wordsWrapEl.style.display = 'block';
+        wordsSprEl.style.backgroundImage    = IMG_WORDS;
+        wordsSprEl.style.backgroundSize     = '400% 500%';
+        wordsSprEl.style.backgroundPosition = item.data.bgPos;
+        wordsSprEl.style.animation = 'none'; wordsSprEl.offsetHeight; wordsSprEl.style.animation = 'fadeIn 0.4s ease';
+      }
+
+      buildOptions(item);
+    }
+
+    // ── BUILD ANSWER OPTIONS ─────────────────────────────
+    function buildOptions(item) {
+      const container     = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+
+      const qType       = item.type;
+      const correct     = item.correct;
+
+      let pool = [];
+      if      (qType === 'Alphabet')     pool = [...ALPHABETS];
+      else if (qType === 'Relationships') pool = RELATIONSHIPS.map(r => r.name);
+      else if (qType === 'Common Words')  pool = COMMON_WORDS.map(w => w.name);
+
+      const distractors = pool
+        .filter(n => n !== correct)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      const options = [correct, ...distractors].sort(() => Math.random() - 0.5);
+      const labels  = ['A', 'B', 'C', 'D'];
+
+      options.forEach((opt, idx) => {
+        const btn       = document.createElement('button');
+        btn.className   = 'option-btn fade-in';
+        btn.style.animationDelay = (idx * 0.08) + 's';
+
+        const prefix    = qType === 'Alphabet' ? 'Letter' : 'Sign for';
+        btn.innerHTML   = `<span>${prefix} <strong>${opt}</strong></span><div class="option-label">${labels[idx]}</div>`;
+        btn.onclick     = () => handleAnswer(btn, opt, correct);
+        container.appendChild(btn);
+      });
+    }
+
+    // ── HANDLE ANSWER ────────────────────────────────────
+    function handleAnswer(btnEl, selected, correct) {
+      const allBtns = document.getElementById('optionsContainer').querySelectorAll('.option-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (selected === correct) {
+        btnEl.classList.add('correct');
+        score++;
+        document.getElementById('qScore').textContent = score;
+      } else {
+        btnEl.classList.add('wrong');
+        allBtns.forEach(b => {
+          if (b.querySelector('strong').textContent === correct) b.classList.add('correct');
+        });
+      }
+
+      const pct = ((currentQIndex + 1) / totalQuestions) * 100;
+      document.getElementById('qProgressFill').style.width = pct + '%';
+      document.getElementById('pctText').textContent = Math.round(pct) + '%';
+
+      setTimeout(() => {
+        currentQIndex++;
+        if (currentQIndex >= totalQuestions) showResults();
+        else renderQuestion();
+      }, 1400);
+    }
+
+    // ── RESULTS ──────────────────────────────────────────
+    function showResults() {
+      switchView('results');
+      document.getElementById('resScore').textContent = score;
+      document.getElementById('resTotal').textContent = totalQuestions;
+
+      const pct   = score / totalQuestions;
+      const title = document.getElementById('resTitle');
+      const desc  = document.getElementById('resDesc');
+
+      if (pct === 1) {
+        title.textContent = 'Perfect Score!';   title.style.color = 'var(--success)';
+        desc.textContent  = 'Flawless! You have mastered every sign. Incredible work!';
+      } else if (pct >= 0.7) {
+        title.textContent = 'Great Job!';       title.style.color = 'var(--primary)';
+        desc.textContent  = 'Solid understanding! A little more practice and you\'ll be perfect.';
+      } else if (pct >= 0.4) {
+        title.textContent = 'Good Effort!';     title.style.color = 'var(--secondary)';
+        desc.textContent  = 'You\'re getting there! Review the learning module and try again.';
+      } else {
+        title.textContent = 'Keep Practicing!'; title.style.color = 'var(--error)';
+        desc.textContent  = 'Every expert was once a beginner. Head back to learning and review.';
+      }
+    }
+  </script>
+</body>
+</html>

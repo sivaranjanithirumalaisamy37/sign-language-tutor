@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learning Module – SignGaze</title>
+  <meta name="description" content="Choose a sign language category and start your interactive learning journey with SignGaze.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:         #F9F5EE;
+      --bg-alt:     #FFF8F0;
+      --bg-card:    #FFFFFF;
+      --primary:    #6D28D9;
+      --primary-lt: #EDE9FE;
+      --secondary:  #EA580C;
+      --secondary-lt:#FFF0E4;
+      --accent:     #0D9488;
+      --accent-lt:  #CCFBF1;
+      --rose:       #DB2777;
+      --amber:      #D97706;
+      --indigo:     #4338CA;
+      --text:       #1C1917;
+      --text-mid:   #57534E;
+      --text-muted: #A8A29E;
+      --border:     rgba(109,40,217,0.1);
+      --gradient:   linear-gradient(135deg, #6D28D9 0%, #EA580C 100%);
+      --shadow-sm:  0 4px 20px rgba(0,0,0,0.06);
+      --shadow:     0 12px 50px rgba(109,40,217,0.14);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 110px 40px 80px;
+      animation: pageIn 0.6s ease both;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes rotate {
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    /* ── Back Button ─────────────────────────────────── */
+    .back-btn {
+      position: fixed;
+      top: 28px; left: 32px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      padding: 11px 24px;
+      border-radius: 50px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9em;
+      transition: all 0.3s;
+      z-index: 1000;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .back-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      transform: translateX(-4px);
+      box-shadow: 0 8px 24px rgba(109,40,217,0.28);
+    }
+
+    /* ── Container ───────────────────────────────────── */
+    .learning-container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* ── Page Header ─────────────────────────────────── */
+    .page-header {
+      text-align: center;
+      margin-bottom: 70px;
+      animation: fadeUp 0.7s 0.1s both;
+    }
+    .page-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78em; font-weight: 700; color: var(--secondary);
+      letter-spacing: 3px; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .page-eyebrow::before, .page-eyebrow::after {
+      content:''; display:block; width:24px; height:2px;
+      background: var(--secondary); border-radius:2px;
+    }
+    .page-header h1 {
+      font-size: clamp(2.2em, 5vw, 3.4em);
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 14px;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 1.1em;
+      font-weight: 400;
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ── Progress Bar Strip ──────────────────────────── */
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      padding: 28px 40px;
+      background: var(--bg-card);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 60px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.7s 0.2s both;
+    }
+    .prog-item { text-align: center; }
+    .prog-num {
+      font-size: 2em; font-weight: 900;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+    .prog-label { font-size: 0.8em; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+    .prog-divider { width: 1px; height: 40px; background: var(--border); }
+
+    /* ── Categories Grid ─────────────────────────────── */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 28px;
+    }
+
+    /* ── Category Card ───────────────────────────────── */
+    .category-card {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 44px 36px;
+      text-align: center;
+      border: 1.5px solid rgba(109,40,217,0.1);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .category-card.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    /* Spinning border on hover */
+    .category-card::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: conic-gradient(transparent, var(--primary), transparent 30%);
+      animation: rotate 4s linear infinite;
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+    .category-card::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      background: var(--bg-card);
+      border-radius: 22px;
+      z-index: 1;
+    }
+    .category-card:hover::before { opacity: 1; }
+    .category-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 24px 60px rgba(109,40,217,0.15);
+      border-color: rgba(109,40,217,0.3);
+    }
+
+    .category-content { position: relative; z-index: 2; }
+
+    /* Icon wrapper */
+    .category-icon-wrap {
+      width: 80px; height: 80px;
+      border-radius: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2em;
+      margin: 0 auto 22px;
+      transition: transform 0.35s;
+      position: relative;
+    }
+    .category-card:hover .category-icon-wrap {
+      transform: scale(1.13) rotate(-6deg);
+      animation: float 2s ease-in-out infinite;
+    }
+
+    /* Color variants */
+    .ci-violet { background: var(--primary-lt); color: var(--primary); }
+    .ci-orange  { background: var(--secondary-lt); color: var(--secondary); }
+    .ci-teal    { background: var(--accent-lt); color: var(--accent); }
+    .ci-rose    { background: #FCE7F3; color: var(--rose); }
+    .ci-amber   { background: #FEF3C7; color: var(--amber); }
+    .ci-indigo  { background: #E0E7FF; color: var(--indigo); }
+
+    .category-title {
+      font-size: 1.5em;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+    .category-desc {
+      color: var(--text-muted);
+      font-size: 0.93em;
+      line-height: 1.7;
+      font-weight: 400;
+    }
+
+    /* Status badge */
+    .category-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 20px;
+      padding: 5px 14px;
+      border-radius: 30px;
+      font-size: 0.75em; font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .badge-ready  { background: #DCFCE7; color: #166534; }
+    .badge-soon   { background: #FEF9C3; color: #854D0E; }
+
+    /* Chevron arrow */
+    .card-arrow {
+      position: absolute;
+      bottom: 20px; right: 24px;
+      width: 34px; height: 34px;
+      background: var(--primary-lt);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--primary);
+      font-size: 0.85em;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 2;
+    }
+    .category-card:hover .card-arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 768px) {
+      body { padding: 90px 20px 60px; }
+      .progress-strip { gap: 20px; padding: 20px 24px; }
+      .categories-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Back Button -->
+  <a href="dashboard.html" class="back-btn">
+    <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+  </a>
+
+  <div class="learning-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-eyebrow">Learn at Your Pace</div>
+      <h1><i class="fa-solid fa-book-open" style="font-size:0.85em;vertical-align:middle;margin-right:10px;"></i>Learning Module</h1>
+      <p>Choose a category below and start your interactive sign language journey today.</p>
+    </div>
+
+    <!-- Quick Stats Strip -->
+    <div class="progress-strip">
+      <div class="prog-item">
+        <div class="prog-num">6</div>
+        <div class="prog-label">Categories</div>
+      </div>
+      <div class="prog-divider"></div>
+      <div class="prog-item">
+        <div class="prog-num">500+</div>
+        <div class="prog-label">Signs to Learn</div>
+      </div>
+      <div class="prog-divider"></div>
+      <div class="prog-item">
+        <div class="prog-num">AI</div>
+        <div class="prog-label">Real-Time Feedback</div>
+      </div>
+      <div class="prog-divider"></div>
+      <div class="prog-item">
+        <div class="prog-num">Free</div>
+        <div class="prog-label">Always</div>
+      </div>
+    </div>
+
+    <!-- Category Cards -->
+    <div class="categories-grid">
+
+      <!-- Alphabets — Live -->
+      <div class="category-card" onclick="window.location.href='alphabet.html'">
+        <div class="category-content">
+          <div class="category-icon-wrap ci-violet">
+            <i class="fa-solid fa-spell-check"></i>
+          </div>
+          <h3 class="category-title">Alphabets</h3>
+          <p class="category-desc">Learn A–Z finger spelling with live AI hand-pose detection and instant feedback.</p>
+          <span class="category-badge badge-ready">
+            <i class="fa-solid fa-circle-check"></i> Ready to Learn
+          </span>
+        </div>
+        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+
+      <!-- Relationships -->
+      <div class="category-card" onclick="window.location.href='relationships.html'">
+        <div class="category-content">
+          <div class="category-icon-wrap ci-orange">
+            <i class="fa-solid fa-people-group"></i>
+          </div>
+          <h3 class="category-title">Relationships</h3>
+          <p class="category-desc">Learn how to sign for Mother, Father, Sister, Brother, Grandma, and Grandpa.</p>
+          <span class="category-badge badge-ready">
+            <i class="fa-solid fa-circle-check"></i> Ready to Learn
+          </span>
+        </div>
+        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+
+      <!-- Common Words -->
+      <div class="category-card" onclick="window.location.href='words.html'">
+        <div class="category-content">
+          <div class="category-icon-wrap ci-teal">
+            <i class="fa-solid fa-comments"></i>
+          </div>
+          <h3 class="category-title">Common Words</h3>
+          <p class="category-desc">Everyday vocabulary like Yes, No, Please, Help, and Love to communicate naturally.</p>
+          <span class="category-badge badge-ready">
+            <i class="fa-solid fa-circle-check"></i> Ready to Learn
+          </span>
+        </div>
+        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+
+      <!-- Greetings -->
+      <div class="category-card" onclick="window.location.href='greetings.html'">
+        <div class="category-content">
+          <div class="category-icon-wrap ci-rose">
+            <i class="fa-solid fa-handshake"></i>
+          </div>
+          <h3 class="category-title">Greetings</h3>
+          <p class="category-desc">Master essential greetings like Good Morning, Good Night, Hello, and Thank You.</p>
+          <span class="category-badge badge-ready">
+            <i class="fa-solid fa-circle-check"></i> Ready to Learn
+          </span>
+        </div>
+        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+
+      <!-- Numbers -->
+      <div class="category-card" onclick="window.location.href='numbers.html'">
+        <div class="category-content">
+          <div class="category-icon-wrap ci-amber">
+            <i class="fa-solid fa-hashtag"></i>
+          </div>
+          <h3 class="category-title">Numbers</h3>
+          <p class="category-desc">Learn to sign numbers 1–10 with clear image breakdowns and step-by-step guidance.</p>
+          <span class="category-badge badge-ready">
+            <i class="fa-solid fa-circle-check"></i> Ready to Learn
+          </span>
+        </div>
+        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+
+      <!-- Colors -->
+      <div class="category-card" onclick="window.location.href='colors.html'">
+        <div class="category-content">
+          <div class="category-icon-wrap ci-indigo">
+            <i class="fa-solid fa-palette"></i>
+          </div>
+          <h3 class="category-title">Colors</h3>
+          <p class="category-desc">Red, Blue, Green, Yellow and more — express the world in vivid sign language.</p>
+          <span class="category-badge badge-ready">
+            <i class="fa-solid fa-circle-check"></i> Ready to Learn
+          </span>
+        </div>
+        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+
+    </div>
+
+    <!-- Sentence Practice Section -->
+    <div class="page-header" style="margin-top: 80px; margin-bottom: 40px;">
+      <div class="page-eyebrow">Level Up</div>
+      <h2 style="font-size: clamp(1.8em, 4vw, 2.5em); font-weight: 900; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 14px;"><i class="fa-solid fa-layer-group" style="font-size:0.85em;vertical-align:middle;margin-right:10px;"></i>Sentence Practice</h2>
+      <p style="color: var(--text-muted); font-size: 1.1em; font-weight: 400; max-width: 500px; margin: 0 auto; line-height: 1.7;">Put your skills to the test by practicing full sentences across different difficulty levels.</p>
+    </div>
+
+    <div class="categories-grid">
+      <!-- Easy -->
+      <div class="category-card" onclick="window.location.href='practice_easy.html'">
+        <div class="category-content">
+          <div class="category-icon-wrap ci-teal">
+            <i class="fa-solid fa-seedling"></i>
+          </div>
+          <h3 class="category-title">Easy Mode</h3>
+          <p class="category-desc">Start assembling basic signs into short 2-3 word sentences. Perfect for beginners.</p>
+          <span class="category-badge badge-ready">
+            <i class="fa-solid fa-circle-check"></i> Ready to Practice
+          </span>
+        </div>
+        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+
+      <!-- Medium -->
+      <div class="category-card" onclick="window.location.href='practice_medium.html'">
+        <div class="category-content">
+          <div class="category-icon-wrap ci-amber">
+            <i class="fa-solid fa-fire-flame-curved"></i>
+          </div>
+          <h3 class="category-title">Medium Mode</h3>
+          <p class="category-desc">Challenge yourself with moderate sentences and realistic conversational phrases.</p>
+          <span class="category-badge badge-ready">
+            <i class="fa-solid fa-circle-check"></i> Ready to Practice
+          </span>
+        </div>
+        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+
+      <!-- Hard -->
+      <div class="category-card" onclick="window.location.href='practice_hard.html'">
+        <div class="category-content">
+          <div class="category-icon-wrap ci-rose">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <h3 class="category-title">Hard Mode</h3>
+          <p class="category-desc">Master complex sentences and rapid fluent signing for real-world scenarios.</p>
+          <span class="category-badge badge-ready">
+            <i class="fa-solid fa-circle-check"></i> Ready to Practice
+          </span>
+        </div>
+        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+      </div>
+    </div>
+
+  </div>
+  <!-- Subtle toast for coming-soon modules -->
+  <div id="toast" style="
+    position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(30px);
+    background:#1C1917; color:white; padding:14px 28px; border-radius:50px;
+    font-size:0.9em; font-weight:600; z-index:9999; opacity:0;
+    transition:opacity 0.35s, transform 0.35s; pointer-events:none;
+    display:flex; align-items:center; gap:10px; white-space:nowrap;
+  ">
+    <i class="fa-solid fa-hourglass-half" style="color:#D97706;"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    /* ── Coming soon toast ─────────────────────────────── */
+    function showComingSoon(name) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = name + ' module is coming soon — stay tuned!';
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(30px)';
+      }, 3000);
+    }
+
+    /* ── Scroll card reveal ────────────────────────────── */
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 90);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.category-card').forEach(c => obs.observe(c));
+  </script>
+
+</body>
+</html>

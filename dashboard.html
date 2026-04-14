@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignGaze - Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      background: #F9F5EE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      animation: fadeIn 0.7s ease both;
+      font-family: 'Outfit', 'Segoe UI', sans-serif;
+      color: #1C1917;
+    }
+
+    .dashboard-container {
+      max-width: 1200px;
+      width: 100%;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .dashboard-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .dashboard-header h1 {
+      font-size: 3em;
+      background: linear-gradient(135deg, #6D28D9, #EA580C);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .welcome-text {
+      font-size: 1.1em;
+      color: #78716C;
+      font-weight: 400;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .module-card {
+      background: #FFFFFF;
+      backdrop-filter: blur(10px);
+      border-radius: 25px;
+      padding: 50px;
+      text-align: center;
+      border: 1.5px solid rgba(109,40,217,0.1);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient);
+      transition: left 0.5s;
+      z-index: 0;
+    }
+
+    .module-card:hover::before {
+      left: 0;
+    }
+
+    .module-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: rgba(109,40,217,0.35);
+      box-shadow: 0 24px 60px rgba(109,40,217,0.16);
+    }
+
+    .module-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .module-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #6D28D9, #EA580C);
+      border-radius: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2em; color: white;
+      margin: 0 auto 22px;
+      transition: transform 0.3s;
+      box-shadow: 0 8px 28px rgba(109,40,217,0.25);
+    }
+
+    .module-card:hover .module-icon {
+      transform: scale(1.2) rotate(10deg);
+    }
+
+    .module-title {
+      font-size: 1.8em;
+      margin-bottom: 15px;
+      color: #1C1917;
+      font-weight: 700;
+    }
+    .module-desc {
+      color: #78716C;
+      font-size: 1em;
+      line-height: 1.7;
+    }
+
+    .logout-btn {
+      position: fixed;
+      top: 30px;
+      right: 30px;
+      background: rgba(109,40,217,0.08);
+      backdrop-filter: blur(10px);
+      padding: 12px 25px;
+      border-radius: 30px;
+      color: #6D28D9;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s;
+      border: 1px solid rgba(109,40,217,0.2);
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .logout-btn:hover {
+      background: #6D28D9;
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(109,40,217,0.3);
+    }
+
+    @keyframes fadeIn {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @media (max-width: 768px) {
+      .modules-grid { grid-template-columns: 1fr; }
+      .dashboard-header h1 { font-size: 2.2em; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="logout-btn"><i class="fa-solid fa-arrow-left" style="margin-right:6px;"></i> Home</a>
+
+  <div class="dashboard-container">
+    
+    <div class="dashboard-header">
+      <h1><i class="fa-solid fa-hands-asl-interpreting" style="font-size:0.75em;vertical-align:middle;margin-right:8px;"></i> SignGaze Dashboard</h1>
+      <p class="welcome-text" id="welcomeMessage">What would you like to do today?</p>
+    </div>
+
+    <div class="modules-grid">
+      
+      <!-- Learning Module -->
+      <div class="module-card" onclick="window.location.href='learning.html'">
+        <div class="module-content">
+          <div class="module-icon"><i class="fa-solid fa-book-open"></i></div>
+          <h2 class="module-title">Learning Module</h2>
+          <p class="module-desc">
+            Explore alphabets, relationships, common words and more.
+            Interactive AI-powered lessons to master sign language.
+          </p>
+        </div>
+      </div>
+
+      <!-- Testing Module -->
+      <div class="module-card" onclick="window.location.href='testing.html'">
+        <div class="module-content">
+          <div class="module-icon"><i class="fa-solid fa-bullseye"></i></div>
+          <h2 class="module-title">Testing Module</h2>
+          <p class="module-desc">
+            Test your knowledge with interactive quizzes.
+            Track your progress and earn certificates!
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Dashboard ready
+    document.getElementById('welcomeMessage').textContent = 'What would you like to do today?';
+  </script>
+
+</body>
+</html>

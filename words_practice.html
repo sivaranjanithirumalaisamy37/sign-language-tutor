@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Common Words – Practice with Camera | SignGaze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #F9F5EE; --card: #FFFFFF;
+      --primary: #0D9488; /* Accent from words.html */
+      --secondary: #0F766E;
+      --success: #10B981; --text: #1C1917; --muted: #A8A29E;
+      --border: rgba(13,148,136,0.13);
+      --gradient: linear-gradient(135deg, #0D9488, #2DD4BF);
+      --shadow: 0 12px 40px rgba(13,148,136,0.14);
+    }
+
+    html, body { height: 100%; font-family: 'Outfit', sans-serif; overflow: hidden; }
+    body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
+
+    /* Top Bar */
+    .topbar {
+      height: 64px; padding: 0 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(249,245,238,0.9); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); z-index: 50;
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 50px;
+      background: var(--card); border: 1.5px solid var(--border); color: var(--primary); font-weight: 600; font-size: 0.88em;
+      text-decoration: none; cursor: pointer; transition: all 0.2s;
+    }
+    .back-btn:hover { background: var(--primary); color: #fff; }
+    .topbar-title { font-weight: 700; font-size: 1em; display: flex; align-items: center; gap: 8px; }
+    .topbar-title i { color: var(--primary); }
+
+    .sign-nav { display: flex; gap: 10px; align-items: center; }
+    .sign-dot {
+      width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border);
+      background: var(--card); font-size: 0.75em; font-weight: 700; color: var(--muted);
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+    .sign-dot.active { background: var(--gradient); color: #fff; border-color: transparent; transform: scale(1.15); }
+    .sign-dot:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+
+    /* Split Frame */
+    .split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+
+    /* LEFT */
+    .left-panel {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 36px 44px; position: relative; overflow: hidden;
+      background: linear-gradient(145deg, #F9F5EE, #CCFBF1);
+      border-right: 1px solid var(--border);
+    }
+    .bg-blur {
+      position: absolute; font-size: 25vw; font-weight: 900; opacity: 0.04;
+      color: var(--primary); user-select: none; pointer-events: none; transition: transform 0.4s; line-height: 1;
+    }
+    .left-content { position: relative; z-index: 1; text-align: center; width: 100%; }
+    .sign-number { font-size: 0.75em; font-weight: 700; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+    .sign-name {
+      font-size: clamp(2.5em, 8vw, 4.5em); font-weight: 900; line-height: 1.1;
+      background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      display: block; margin-bottom: 14px; transition: all 0.3s;
+    }
+    .sign-name.fade { opacity: 0; transform: scale(0.9); }
+    .sign-desc { font-size: 0.92em; color: var(--muted); line-height: 1.75; max-width: 320px; margin: 0 auto 28px; font-weight: 400; }
+
+    /* Sprite Image */
+    .img-box {
+      width: 250px; height: 250px; background: var(--card); border-radius: 22px; padding: 16px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0 auto;
+    }
+    #signSprite {
+      width: 100%; height: 100%; border-radius: 12px;
+      background-image: url('file:///C:/Users/Siva Ranjani/.gemini/antigravity/brain/8a8f1e5d-ca5b-4f22-9116-6abd626c9593/media__1775826155009.png');
+      background-size: 400% 200%; background-repeat: no-repeat;
+      transition: background-position 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      filter: drop-shadow(0 8px 20px rgba(13,148,136,0.12));
+    }
+
+    .nav-row { display: flex; gap: 14px; justify-content: center; margin-top: 28px; }
+    .nav-btn {
+      width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--border);
+      background: var(--card); color: var(--primary); font-size: 1.1em;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+    .nav-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); transform: scale(1.1); }
+    .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+    /* RIGHT */
+    .right-panel {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 36px; background: #1C1917; position: relative;
+    }
+    .cam-container {
+      position: relative; width: 100%; max-width: 480px; aspect-ratio: 4/3; background: #000; border-radius: 22px;
+      overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 2px solid rgba(255,255,255,0.08);
+    }
+    .cam-video, .cam-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
+    /* Loader + Feedback */
+    #loadOverlay {
+      position: absolute; inset: 0; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(28,25,23,0.65); backdrop-filter: blur(2px); color: #fff; z-index: 10; gap: 12px; font-size: 0.95em; font-weight: 500; transition: opacity 0.4s;
+    }
+    #loadOverlay.hidden { opacity: 0; pointer-events: none; }
+    .spinner { width: 40px; height: 40px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.2); border-top-color: #fff; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .feedback {
+      margin-top: 22px; padding: 13px 36px; border-radius: 50px; font-weight: 700; font-size: 1.05em; display: flex; align-items: center; gap: 10px; transition: all 0.3s;
+    }
+    .feedback.waiting { background: #374151; color: #D1D5DB; border: 1px solid #4B5563; }
+    .feedback.correct { background: var(--success); color: #fff; box-shadow: 0 0 24px rgba(16,185,129,0.5); border: 1px solid #059669; transform: scale(1.06); }
+    .feedback.wrong { background: #DC2626; color: #fff; border: 1px solid #B91C1C; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="words.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back</a>
+  <div class="topbar-title"><i class="fa-solid fa-camera"></i> Common Words – Live Practice</div>
+  <div class="sign-nav" id="signNav"></div>
+</div>
+
+<div class="split">
+  <div class="left-panel">
+    <div class="bg-blur" id="bgBlur">♦</div>
+    <div class="left-content">
+      <div class="sign-number" id="signNum">Sign 1 of 8</div>
+      <span class="sign-name" id="signName">Hello</span>
+      <p class="sign-desc" id="signDesc">Salute outward from your forehead smoothly.</p>
+      <div class="img-box"><div id="signSprite"></div></div>
+      <div class="nav-row">
+        <button class="nav-btn" id="prevBtn" onclick="nav(-1)" disabled><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="nav-btn" id="nextBtn" onclick="nav(1)"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="cam-container">
+      <div id="loadOverlay"><div class="spinner"></div><div>Starting Camera & Tracker...</div></div>
+      <video class="cam-video" id="camVideo" autoplay playsinline></video>
+      <canvas class="cam-canvas" id="camCanvas"></canvas>
+    </div>
+    <div class="feedback waiting" id="feedbackBadge"><i class="fa-solid fa-hand-paper"></i> Show your hand in frame</div>
+  </div>
+</div>
+
+<script>
+const SIGNS = [
+  { name: 'Hello', desc: 'Salute outward from your forehead smoothly (open hand).', bgPos: '0% 0%', check: (f) => f.flatHand },
+  { name: 'I Love You', desc: 'Extend your thumb, index finger, and pinky.', bgPos: '33.33% 0%', check: (f) => f.indexExt && f.pinkyExt && f.thumbExt && !f.midExt && !f.ringExt },
+  { name: 'Please', desc: 'Place flat dominant hand over your chest in a circular motion.', bgPos: '66.66% 0%', check: (f) => f.flatHand },
+  { name: 'Goodbye', desc: 'Open your hand, fold your fingers down, and open them back up (flat hand).', bgPos: '100% 0%', check: (f) => f.flatHand },
+  { name: 'Sorry', desc: 'Make an ASL "A" fist and rub it in a circular motion over your chest.', bgPos: '0% 100%', check: (f) => f.fist },
+  { name: 'Thank You', desc: 'Touch the fingers of your flat hand to your chin and move forward.', bgPos: '33.33% 100%', check: (f) => f.flatHand },
+  { name: 'No', desc: 'Tap your index and middle fingers against your thumb twice.', bgPos: '66.66% 100%', check: (f) => f.indexExt && f.midExt && f.thumbExt && !f.pinkyExt && !f.ringExt },
+  { name: 'Yes', desc: 'Make a fist and knock it up and down as if nodding.', bgPos: '100% 100%', check: (f) => f.fist }
+];
+
+let currentIdx = 0;
+
+const navEl = document.getElementById('signNav');
+SIGNS.forEach((s, i) => {
+  const dot = document.createElement('div');
+  dot.className = 'sign-dot' + (i === 0 ? ' active' : '');
+  let short = s.name.substring(0,3);
+  if (s.name === 'I Love You') short = 'ILY';
+  dot.textContent = short;
+  dot.title = s.name;
+  dot.onclick = () => goTo(i);
+  navEl.appendChild(dot);
+});
+
+function goTo(idx) {
+  if (idx < 0 || idx >= SIGNS.length) return;
+  currentIdx = idx; const s = SIGNS[idx];
+
+  const nameEl = document.getElementById('signName');
+  nameEl.classList.add('fade');
+  setTimeout(() => {
+    nameEl.textContent = s.name;
+    document.getElementById('signDesc').textContent = s.desc;
+    document.getElementById('signNum').textContent = `Sign ${idx + 1} of 8`;
+    document.getElementById('bgBlur').textContent = s.name.charAt(0);
+    document.getElementById('signSprite').style.backgroundPosition = s.bgPos;
+    nameEl.classList.remove('fade');
+  }, 200);
+
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === SIGNS.length - 1;
+  document.querySelectorAll('.sign-dot').forEach((d, i) => d.className = 'sign-dot' + (i === idx ? ' active' : ''));
+  setFeedback('waiting');
+}
+
+function nav(dir) { goTo(currentIdx + dir); }
+
+const hashIdx = parseInt(window.location.hash.replace('#', '')) || 0;
+goTo(Math.min(Math.max(hashIdx, 0), SIGNS.length - 1));
+
+/* HAND TRACKING */
+function getFingerState(lm) {
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z||0) - (b.z||0));
+  const wrist = lm[0];
+  const indexExt  = dist(wrist, lm[8])  > dist(wrist, lm[5])  * 1.3;
+  const midExt    = dist(wrist, lm[12]) > dist(wrist, lm[9])  * 1.3;
+  const ringExt   = dist(wrist, lm[16]) > dist(wrist, lm[13]) * 1.3;
+  const pinkyExt  = dist(wrist, lm[20]) > dist(wrist, lm[17]) * 1.3;
+  const thumbExt  = dist(lm[17], lm[4]) > dist(lm[17], lm[2]) * 1.2;
+  const flatHand   = indexExt && midExt && ringExt && pinkyExt;
+  const fist       = !indexExt && !midExt && !ringExt && !pinkyExt;
+  return { indexExt, midExt, ringExt, pinkyExt, thumbExt, flatHand, fist };
+}
+
+function setFeedback(state, msg) {
+  const el = document.getElementById('feedbackBadge');
+  el.className = 'feedback ' + state;
+  if(state === 'waiting') el.innerHTML = `<i class="fa-solid fa-hand-paper"></i> Show your hand in frame`;
+  if(state === 'correct') el.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${msg || 'Correct!'}`;
+  if(state === 'wrong')   el.innerHTML = `<i class="fa-solid fa-rotate-right"></i> Keep Trying...`;
+}
+
+const videoEl = document.getElementById('camVideo'), canvasEl = document.getElementById('camCanvas'), ctx = canvasEl.getContext('2d'), overlay = document.getElementById('loadOverlay');
+let trackerReady = false;
+
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } })
+    .then(stream => { videoEl.srcObject = stream; videoEl.play(); overlay.querySelector('div:last-child').textContent = 'Loading AI tracker...'; })
+    .catch(err => { overlay.innerHTML = `<span>Error: ${err.message}</span>`; });
+}
+
+const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
+hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.6, minTrackingConfidence: 0.6 });
+
+hands.onResults(results => {
+  if (!trackerReady) { trackerReady = true; overlay.classList.add('hidden'); setTimeout(() => overlay.style.display = 'none', 450); }
+  canvasEl.width = videoEl.videoWidth || 640; canvasEl.height = videoEl.videoHeight || 480;
+  ctx.save(); ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+  if (results.multiHandLandmarks && results.multiHandLandmarks[0]) {
+    const lm = results.multiHandLandmarks[0];
+    drawConnectors(ctx, lm, HAND_CONNECTIONS, { color: 'rgba(255,255,255,0.85)', lineWidth: 3 });
+    drawLandmarks(ctx, lm, { color: '#0D9488', fillColor: '#fff', lineWidth: 2, radius: 4 });
+
+    const isCorrect = SIGNS[currentIdx].check(getFingerState(lm));
+    if (isCorrect) setFeedback('correct', `Great! That's ${SIGNS[currentIdx].name}`);
+    else setFeedback('wrong');
+  } else {
+    setFeedback('waiting');
+  }
+  ctx.restore();
+});
+
+const mpCamera = new Camera(videoEl, { onFrame: async () => { await hands.send({ image: videoEl }); }, width: 640, height: 480 });
+videoEl.addEventListener('loadedmetadata', () => mpCamera.start().catch(()=>{}), { once: true });
+if (videoEl.readyState >= 2) mpCamera.start();
+</script>
+</body>
+</html>

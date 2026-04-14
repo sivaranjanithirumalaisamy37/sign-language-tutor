@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Camera – SignGaze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #F9F5EE;
+      --bg-card: #FFFFFF;
+      --primary: #6D28D9;
+      --primary-lt: #EDE9FE;
+      --secondary: #EA580C;
+      --accent: #0D9488;
+      --success: #10B981;
+      --error: #EF4444;
+      --text: #1C1917;
+      --text-mid: #57534E;
+      --text-muted: #A8A29E;
+      --border: rgba(109, 40, 217, 0.12);
+      --gradient: linear-gradient(135deg, #6D28D9 0%, #EA580C 100%);
+      --shadow: 0 12px 50px rgba(109, 40, 217, 0.13);
+      --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.07);
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'Outfit', 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 64px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(249, 245, 238, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 22px;
+      border-radius: 50px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.88em;
+      text-decoration: none;
+      transition: all 0.3s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .back-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      transform: translateX(-3px);
+    }
+
+    .topbar-title {
+      font-size: 1.05em;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-title i {
+      color: var(--primary);
+    }
+
+    /* Split Screen */
+    .split-screen {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    /* Left Panel */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 48px;
+      background: linear-gradient(145deg, #F9F5EE 0%, #FFF0E4 100%);
+      position: relative;
+      overflow: hidden;
+      border-right: 1px solid var(--border);
+    }
+
+    .bg-letter {
+      position: absolute;
+      font-size: 38vw;
+      font-weight: 900;
+      color: rgba(109, 40, 217, 0.04);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .left-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      width: 100%;
+    }
+
+    .big-letter {
+      font-size: clamp(4em, 12vw, 8em);
+      font-weight: 900;
+      line-height: 1;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200%;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .letter-word {
+      font-size: 1.25em;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .letter-desc {
+      font-size: 0.9em;
+      color: var(--text-muted);
+      font-weight: 400;
+      line-height: 1.7;
+      max-width: 340px;
+      margin: 0 auto 24px;
+    }
+
+    .reference-img-wrap {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #refHandImage {
+      width: 180px;
+      height: 220px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 24px rgba(109, 40, 217, 0.15));
+    }
+
+    /* Right Panel */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 48px;
+      background: #1C1917;
+      /* Dark background for camera */
+      position: relative;
+      overflow: hidden;
+    }
+
+    .video-container {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 4/3;
+      background: #000;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Video element hidden, canvas doing the drawing */
+    .input_video {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .output_canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      /* Mirror */
+    }
+
+    .feedback-badge {
+      margin-top: 24px;
+      padding: 12px 32px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.1em;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFF;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .feedback-badge.waiting {
+      background: #374151;
+      color: #D1D5DB;
+      border-color: #4B5563;
+    }
+
+    .feedback-badge.correct {
+      background: var(--success);
+      color: #FFF;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+      border-color: #059669;
+      transform: scale(1.05);
+    }
+
+    .feedback-badge.wrong {
+      background: var(--secondary);
+      color: #FFF;
+      border-color: #C2410C;
+    }
+
+    /* Loading overlay */
+    #loadingOverlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(28, 25, 23, 0.8);
+      color: white;
+      z-index: 10;
+      border-radius: 24px;
+      backdrop-filter: blur(4px);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #FFF;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <a href="alphabet.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Alphabet</a>
+    <div class="topbar-title"><i class="fa-solid fa-camera"></i> Live Practice Mode</div>
+    <div style="width:100px;"></div> <!-- Spacer for centering -->
+  </div>
+
+  <!-- Split Screen -->
+  <div class="split-screen">
+
+    <!-- LEFT: Reference Info -->
+    <div class="left-panel">
+      <div class="bg-letter" id="bgLetter">A</div>
+      <div class="left-content">
+        <span class="big-letter" id="bigLetter">A</span>
+        <div class="letter-word" id="letterWord">Apple</div>
+        <p class="letter-desc" id="letterDesc">...</p>
+        <div class="reference-img-wrap">
+          <img id="refHandImage" src="" alt="ASL Sign">
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Camera View -->
+    <div class="right-panel">
+      <div class="video-container">
+        <!-- Display loading initially -->
+        <div id="loadingOverlay">
+          <div class="spinner"></div>
+          <div>Starting Camera & Tracker...</div>
+        </div>
+        <video class="input_video" autoplay playsinline></video>
+        <canvas class="output_canvas" id="canvasView"></canvas>
+      </div>
+
+      <div id="feedbackBadge" class="feedback-badge waiting">
+        <i class="fa-solid fa-hourglass-half"></i> Waiting for hand...
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════
+       URL PARSING & LETTER DATA MAPPING
+    ═══════════════════════════════════════════════════ */
+    const LETTER_DATA = {
+      A: { word: 'Apple', desc: 'Make a fist. Thumb rests beside the index finger.' },
+      B: { word: 'Ball', desc: 'Four fingers straight up and together. Thumb folds across the palm.' },
+      C: { word: 'Cat', desc: 'Curve all fingers and thumb into a C shape, as if holding a cup.' },
+      D: { word: 'Dog', desc: 'Index finger points up. Other three fingers touch the thumb creating a circle.' },
+      E: { word: 'Elephant', desc: 'All fingers bend forward and curl down. Thumb tucks under bent fingers.' },
+      F: { word: 'Fish', desc: 'Index finger and thumb touch to make a small circle. Other three fingers point up.' },
+      G: { word: 'Grape', desc: 'Index and thumb point to the side (like pointing sideways). Hand horizontal.' },
+      H: { word: 'Hat', desc: 'Index and middle fingers point sideways together. Hand horizontal.' },
+      I: { word: 'Ice', desc: 'Pinky finger points straight up. All other fingers fold into a fist.' },
+      J: { word: 'Jar', desc: 'Start with pinky up (I) then trace a J shape downward with your wrist.' },
+      K: { word: 'Kite', desc: 'Index points up, middle points diagonally up. Thumb touches middle finger from below.' },
+      L: { word: 'Lion', desc: 'Index finger points straight up. Thumb extends out to form an L shape.' },
+      M: { word: 'Moon', desc: 'Three fingers fold down over the tucked thumb. Pinky stays in fist.' },
+      N: { word: 'Nest', desc: 'Index and middle fingers fold over the tucked thumb. Ring and pinky in fist.' },
+      O: { word: 'Orange', desc: 'All fingers and thumb curve around to form a large O shape.' },
+      P: { word: 'Pencil', desc: 'Like K but the entire hand points downward toward the floor.' },
+      Q: { word: 'Queen', desc: 'Like G (sideways point) but the hand is tilted downward.' },
+      R: { word: 'Rain', desc: 'Index and middle fingers cross over each other and point upward.' },
+      S: { word: 'Sun', desc: 'Close your fist tightly. Thumb wraps over the front of all four fingers.' },
+      T: { word: 'Tree', desc: 'Make a fist. Tuck thumb between index and middle finger.' },
+      U: { word: 'Umbrella', desc: 'Index and middle fingers extend upward side by side, held close together.' },
+      V: { word: 'Violin', desc: 'Index and middle fingers spread apart in a V or peace sign shape.' },
+      W: { word: 'Water', desc: 'Index, middle, and ring fingers all spread up in a W shape.' },
+      X: { word: 'X-Ray', desc: 'Index finger bends at the knuckle into a hook or crooked shape.' },
+      Y: { word: 'Yellow', desc: 'Thumb and pinky extend out on opposite sides. Other fingers fold in.' },
+      Z: { word: 'Zebra', desc: 'Index finger points out and traces the letter Z shape in the air.' }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetLetter = urlParams.get('letter') || 'A';
+    const data = LETTER_DATA[targetLetter];
+
+    // Set UI Details
+    if (data) {
+      document.getElementById('bgLetter').textContent = targetLetter;
+      document.getElementById('bigLetter').textContent = targetLetter;
+      document.getElementById('letterWord').textContent = `As in: ${data.word}`;
+      document.getElementById('letterDesc').textContent = data.desc;
+      document.getElementById('refHandImage').src = `https://commons.wikimedia.org/wiki/Special:FilePath/Sign_language_${targetLetter}.svg`;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       HEURISTIC GESTURE RECOGNIZER
+    ═══════════════════════════════════════════════════ */
+    function getExtendedFingers(landmarks) {
+      const dist = (p1, p2) => Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      const wrist = landmarks[0];
+
+      // Heuristic: Distance from wrist to tip vs wrist to MCP base
+      const indexExt = dist(wrist, landmarks[8]) > dist(wrist, landmarks[5]) * 1.3;
+      const midExt = dist(wrist, landmarks[12]) > dist(wrist, landmarks[9]) * 1.3;
+      const ringExt = dist(wrist, landmarks[16]) > dist(wrist, landmarks[13]) * 1.3;
+      const pinkyExt = dist(wrist, landmarks[20]) > dist(wrist, landmarks[17]) * 1.3;
+
+      // Improved Thumb heuristic
+      const thumbExt = dist(landmarks[17], landmarks[4]) > dist(landmarks[17], landmarks[2]) * 1.2;
+
+      return { thumbExt, indexExt, midExt, ringExt, pinkyExt, dist, wrist };
+    }
+
+    function checkSign(landmarks, letter) {
+      const { thumbExt, indexExt, midExt, ringExt, pinkyExt, dist, wrist } = getExtendedFingers(landmarks);
+
+      // Extra features for complex shapes
+      const thumbIndexDist = dist(landmarks[4], landmarks[8]);
+      const palmSize = dist(wrist, landmarks[5]);
+
+      let isCorrect = false;
+      switch (letter) {
+        case 'A': isCorrect = !indexExt && !midExt && !ringExt && !pinkyExt && thumbExt; break;
+        case 'B': isCorrect = indexExt && midExt && ringExt && pinkyExt && !thumbExt; break;
+        case 'C': isCorrect = !indexExt && !midExt && !ringExt && !pinkyExt && thumbIndexDist > palmSize * 0.4; break;
+        case 'D': isCorrect = indexExt && !midExt && !ringExt && !pinkyExt && thumbIndexDist > palmSize * 0.3; break;
+        case 'E': isCorrect = !indexExt && !midExt && !ringExt && !pinkyExt && !thumbExt; break;
+        case 'F': isCorrect = thumbIndexDist < palmSize * 0.4 && midExt && ringExt && pinkyExt; break;
+        case 'G': isCorrect = indexExt && !midExt && !ringExt && !pinkyExt && thumbExt; break;
+        case 'H': isCorrect = indexExt && midExt && !ringExt && !pinkyExt && thumbExt; break;
+        case 'I': isCorrect = !indexExt && !midExt && !ringExt && pinkyExt; break;
+        case 'J': isCorrect = !indexExt && !midExt && !ringExt && pinkyExt; break;
+        case 'K': isCorrect = indexExt && midExt && !ringExt && !pinkyExt && thumbExt; break;
+        case 'L': isCorrect = indexExt && !midExt && !ringExt && !pinkyExt && thumbExt; break;
+        case 'M': isCorrect = !indexExt && !midExt && !ringExt && !pinkyExt && !thumbExt; break;
+        case 'N': isCorrect = !indexExt && !midExt && !ringExt && !pinkyExt && !thumbExt; break;
+        case 'O': isCorrect = !indexExt && !midExt && !ringExt && !pinkyExt && thumbIndexDist < palmSize * 0.3; break;
+        case 'P': isCorrect = indexExt && midExt && !ringExt && !pinkyExt && thumbExt; break;
+        case 'Q': isCorrect = indexExt && !midExt && !ringExt && !pinkyExt && thumbExt; break;
+        case 'R': isCorrect = indexExt && midExt && !ringExt && !pinkyExt; break;
+        case 'S': isCorrect = !indexExt && !midExt && !ringExt && !pinkyExt && !thumbExt; break;
+        case 'T': isCorrect = !indexExt && !midExt && !ringExt && !pinkyExt && !thumbExt; break;
+        case 'U': isCorrect = indexExt && midExt && !ringExt && !pinkyExt && !thumbExt; break;
+        case 'V': isCorrect = indexExt && midExt && !ringExt && !pinkyExt && !thumbExt; break;
+        case 'W': isCorrect = indexExt && midExt && ringExt && !pinkyExt && !thumbExt; break;
+        case 'X': isCorrect = !indexExt && !midExt && !ringExt && !pinkyExt && !thumbExt; break;
+        case 'Y': isCorrect = !indexExt && !midExt && !ringExt && pinkyExt && thumbExt; break;
+        case 'Z': isCorrect = indexExt && !midExt && !ringExt && !pinkyExt && !thumbExt; break;
+        default: isCorrect = false; break;
+      }
+      return isCorrect;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       MEDIAPIPE SETUP
+    ═══════════════════════════════════════════════════ */
+    const videoElement = document.querySelector('.input_video');
+    const canvasElement = document.querySelector('.output_canvas');
+    const canvasCtx = canvasElement.getContext('2d');
+    const overlay = document.getElementById('loadingOverlay');
+    const badge = document.getElementById('feedbackBadge');
+
+    function onResults(results) {
+      // Hide overlay when first frame arrives
+      if (overlay.style.display !== 'none') overlay.style.display = 'none';
+
+      // Set canvas dimensions
+      canvasElement.width = videoElement.videoWidth;
+      canvasElement.height = videoElement.videoHeight;
+
+      canvasCtx.save();
+      canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+
+      // Draw raw video to canvas
+      canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const landmarks = results.multiHandLandmarks[0];
+
+        // Draw 21 points
+        drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: '#FFFFFF', lineWidth: 4 });
+        drawLandmarks(canvasCtx, landmarks, { color: '#EA580C', fillColor: '#6D28D9', lineWidth: 2, radius: 5 });
+
+        // Analyze gesture
+        const isRight = checkSign(landmarks, targetLetter);
+
+        if (isRight) {
+          badge.className = 'feedback-badge correct';
+          badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> Great Job! That's correct.`;
+        } else {
+          badge.className = 'feedback-badge wrong';
+          badge.innerHTML = `<i class="fa-solid fa-rotate-right"></i> Keep Trying...`;
+        }
+      } else {
+        badge.className = 'feedback-badge waiting';
+        badge.innerHTML = `<i class="fa-solid fa-hand-paper"></i> Show your hand in frame`;
+      }
+      canvasCtx.restore();
+    }
+
+    const hands = new Hands({
+      locateFile: (file) => {
+        return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+      }
+    });
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 1,
+      minDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+    hands.onResults(onResults);
+
+    const camera = new Camera(videoElement, {
+      onFrame: async () => { await hands.send({ image: videoElement }); },
+      width: 640,
+      height: 480
+    });
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      overlay.innerHTML = `<i class="fa-solid fa-shield-halved" style="font-size:2em; margin-bottom:10px; color:#EA580C;"></i> Safety Restriction<br><span style="font-size:0.9em; max-width:80%; text-align:center;">Camera access is blocked on file:// URLs.<br>Please open this via a Local Server (e.g., VS Code Live Server).</span>`;
+    } else {
+      camera.start().catch(err => {
+        overlay.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="font-size:2em; margin-bottom:10px; color:#EF4444;"></i> Camera Error<br><span style="font-size:0.9em">${err.message || 'Please allow camera permissions.'}</span>`;
+      });
+    }
+
+  </script>
+</body>
+
+</html>

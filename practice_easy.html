@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Easy Sentence Practice | SignGaze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- MediaPipe -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #F9F5EE;
+      --card: #FFFFFF;
+      --primary: #0D9488; /* Teal for Easy Mode */
+      --secondary: #0F766E;
+      --success: #10B981;
+      --text: #1C1917;
+      --muted: #A8A29E;
+      --border: rgba(13, 148, 136, 0.13);
+      --gradient: linear-gradient(135deg, #0D9488, #2DD4BF);
+      --shadow: 0 12px 40px rgba(13, 148, 136, 0.14);
+    }
+
+    html, body { height: 100%; font-family: 'Outfit', sans-serif; overflow: hidden; }
+    body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
+
+    /* Top Bar */
+    .topbar {
+      height: 64px; padding: 0 28px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(249,245,238,0.9); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); z-index: 50;
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 20px; border-radius: 50px;
+      background: var(--card); border: 1.5px solid var(--border);
+      color: var(--primary); font-weight: 600; font-size: 0.88em;
+      text-decoration: none; cursor: pointer; transition: all 0.2s;
+    }
+    .back-btn:hover { background: var(--primary); color: #fff; }
+    .topbar-title { font-weight: 700; font-size: 1em; display: flex; align-items: center; gap: 8px; }
+    .topbar-title i { color: var(--primary); }
+
+    .nav-stats {
+      font-size: 0.9em; font-weight: 600; color: var(--text);
+      display: flex; gap: 20px;
+    }
+    .stat-badge {
+      background: var(--card); padding: 6px 14px; border-radius: 30px;
+      border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    /* Split Screen */
+    .split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+
+    /* LEFT PANEL */
+    .left-panel {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 36px 44px; position: relative; overflow: hidden;
+      background: linear-gradient(145deg, #F9F5EE, #CCFBF1);
+      border-right: 1px solid var(--border);
+    }
+
+    .sentence-container {
+      text-align: center; width: 100%; max-width: 500px;
+      background: var(--card); padding: 40px; border-radius: 24px;
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+      position: relative; z-index: 2;
+    }
+
+    .level-badge {
+      display: inline-block; padding: 6px 14px; border-radius: 20px;
+      background: var(--gradient); color: white; font-size: 0.8em; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px;
+    }
+
+    .sentence-text {
+      font-size: 2.4em; font-weight: 900; line-height: 1.3;
+      color: var(--text); margin-bottom: 30px; display: flex; flex-wrap: wrap; 
+      gap: 12px; justify-content: center;
+    }
+
+    .word {
+      padding: 4px 10px; border-radius: 12px; transition: all 0.3s;
+      border: 2px solid transparent;
+    }
+    .word.active {
+      border-color: var(--primary); background: rgba(13,148,136,0.1);
+      transform: scale(1.1); color: var(--primary);
+    }
+    .word.completed {
+      color: var(--success); text-decoration: line-through; opacity: 0.5;
+    }
+
+    .helper-box {
+      background: #F8FAFC; padding: 20px; border-radius: 16px; border: 1px dashed #CBD5E1;
+      margin-bottom: 20px; min-height: 100px; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; text-align: center;
+    }
+    .helper-desc {
+      font-size: 1.1em; color: var(--secondary); font-weight: 600;
+    }
+    .helper-sub {
+      font-size: 0.85em; color: var(--muted); margin-top: 6px;
+    }
+
+    .nav-row { display: flex; gap: 14px; justify-content: center; margin-top: 0px; }
+    .nav-btn {
+      padding: 12px 24px; border-radius: 50px; border: none; font-weight: 700;
+      background: var(--gradient); color: #fff; cursor: pointer; transition: all 0.2s;
+    }
+    .nav-btn:hover { transform: scale(1.05); box-shadow: 0 8px 24px rgba(13,148,136,0.3); }
+    .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 36px; background: #1C1917; position: relative;
+    }
+    .cam-container {
+      position: relative; width: 100%; max-width: 480px; aspect-ratio: 4/3;
+      background: #000; border-radius: 22px; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 2px solid rgba(255,255,255,0.08);
+    }
+    .cam-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .cam-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
+    /* Overlays */
+    #loadOverlay {
+      position: absolute; inset: 0; border-radius: 22px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(28,25,23,0.65); backdrop-filter: blur(2px); color: #fff; z-index: 10;
+      gap: 12px; font-size: 0.95em; font-weight: 500; text-align: center; padding: 20px;
+      transition: opacity 0.4s;
+    }
+    #loadOverlay.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.2); border-top-color: #fff;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Feedback */
+    .feedback {
+      margin-top: 22px; padding: 13px 36px; border-radius: 50px;
+      font-weight: 700; font-size: 1.05em; display: flex; align-items: center; gap: 10px;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1); user-select: none;
+    }
+    .feedback.waiting { background: #374151; color: #D1D5DB; border: 1px solid #4B5563; }
+    .feedback.correct { background: var(--success); color: #fff; box-shadow: 0 0 24px rgba(16,185,129,0.5); border: 1px solid #059669; transform: scale(1.06); }
+    .feedback.wrong { background: #DC2626; color: #fff; border: 1px solid #B91C1C; }
+
+    /* Success Modal */
+    #successModal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal-content {
+      background: var(--card); padding: 50px; border-radius: 24px; text-align: center;
+      max-width: 400px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="learning.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Learning</a>
+  <div class="topbar-title"><i class="fa-solid fa-seedling"></i> Easy Sentence Practice</div>
+  <div class="nav-stats">
+    <div class="stat-badge" id="sentenceCounter">Sentence 1 / 3</div>
+  </div>
+</div>
+
+<div class="split">
+  <!-- LEFT: Information -->
+  <div class="left-panel">
+    <div class="sentence-container">
+      <div class="level-badge"><i class="fa-solid fa-star"></i> Easy Mode</div>
+      <div class="sentence-text" id="sentenceBox">
+        <!-- Words injected here -->
+      </div>
+      
+      <div class="helper-box">
+        <div class="helper-desc" id="helperDesc">Loading first word...</div>
+        <div class="helper-sub">Sign this word to advance</div>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn" id="nextSentenceBtn" style="display:none;" onclick="nextSentence()">Next Sentence <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Camera -->
+  <div class="right-panel">
+    <div class="cam-container">
+      <div id="loadOverlay">
+        <div class="spinner"></div>
+        <div>Starting Camera & Tracker...</div>
+      </div>
+      <video class="cam-video" id="camVideo" autoplay playsinline></video>
+      <canvas class="cam-canvas" id="camCanvas"></canvas>
+    </div>
+    <div class="feedback waiting" id="feedbackBadge">
+      <i class="fa-solid fa-hand-paper"></i> Waiting for Sign...
+    </div>
+  </div>
+</div>
+
+<div id="successModal">
+  <div class="modal-content">
+    <i class="fa-solid fa-ranking-star" style="font-size: 4em; color: #F59E0B; margin-bottom: 20px;"></i>
+    <h2 style="font-size: 2em; margin-bottom: 10px;">Level Complete!</h2>
+    <p style="color: var(--muted); margin-bottom: 30px;">You've successfully completed the Easy Sentences module.</p>
+    <button class="nav-btn" onclick="window.location.href='learning.html'">Back to Learning</button>
+  </div>
+</div>
+
+<script>
+const SENTENCES = [
+  {
+    words: [
+      { text: "Hello", desc: "Wave your open hand", check: (f) => f.flatHand },
+      { text: "Mom", desc: "Open hand, tap thumb on chin", check: (f) => f.flatHand && f.thumbExt }
+    ]
+  },
+  {
+    words: [
+      { text: "Sister", desc: "L-shape (Index + Thumb out) pointing down", check: (f) => f.indexExt && f.thumbExt && !f.midExt && !f.ringExt && !f.pinkyExt },
+      { text: "Help", desc: "Make a closed fist", check: (f) => f.fist }
+    ]
+  },
+  {
+    words: [
+      { text: "I Love You", desc: "Extend thumb, index, and pinky fingers (ILY Sign)", check: (f) => f.indexExt && f.pinkyExt && f.thumbExt && !f.midExt && !f.ringExt }
+    ]
+  }
+];
+
+let currSentence = 0;
+let currWord = 0;
+let sentenceCompleted = false;
+
+function loadSentence(idx) {
+  currSentence = idx;
+  currWord = 0;
+  sentenceCompleted = false;
+  
+  document.getElementById('sentenceCounter').textContent = `Sentence ${idx + 1} / ${SENTENCES.length}`;
+  document.getElementById('nextSentenceBtn').style.display = 'none';
+
+  const box = document.getElementById('sentenceBox');
+  box.innerHTML = '';
+  
+  SENTENCES[idx].words.forEach((w, i) => {
+    const span = document.createElement('span');
+    span.className = 'word' + (i === 0 ? ' active' : '');
+    span.id = `word-${i}`;
+    span.textContent = w.text;
+    box.appendChild(span);
+  });
+
+  updateHelperText();
+}
+
+function updateHelperText() {
+  if (currWord < SENTENCES[currSentence].words.length) {
+    document.getElementById('helperDesc').textContent = SENTENCES[currSentence].words[currWord].desc;
+  }
+}
+
+function markWordComplete() {
+  if(sentenceCompleted) return;
+
+  const currentSpan = document.getElementById(`word-${currWord}`);
+  currentSpan.classList.remove('active');
+  currentSpan.classList.add('completed');
+  
+  currWord++;
+  
+  if (currWord < SENTENCES[currSentence].words.length) {
+    // Next word
+    const nextSpan = document.getElementById(`word-${currWord}`);
+    nextSpan.classList.add('active');
+    updateHelperText();
+    setFeedback('waiting', 'Ready for next word...');
+  } else {
+    // Sentence finished
+    sentenceCompleted = true;
+    document.getElementById('helperDesc').textContent = "Sentence Completed!";
+    setFeedback('correct', 'Excellent! You signed the whole sentence.');
+    document.getElementById('nextSentenceBtn').style.display = 'block';
+  }
+}
+
+function nextSentence() {
+  if (currSentence + 1 < SENTENCES.length) {
+    loadSentence(currSentence + 1);
+  } else {
+    document.getElementById('successModal').style.display = 'flex';
+  }
+}
+
+// Get Finger State
+function getFingerState(lm) {
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z||0) - (b.z||0));
+  const wrist = lm[0];
+
+  const indexExt  = dist(wrist, lm[8])  > dist(wrist, lm[5])  * 1.3;
+  const midExt    = dist(wrist, lm[12]) > dist(wrist, lm[9])  * 1.3;
+  const ringExt   = dist(wrist, lm[16]) > dist(wrist, lm[13]) * 1.3;
+  const pinkyExt  = dist(wrist, lm[20]) > dist(wrist, lm[17]) * 1.3;
+  const thumbExt  = dist(lm[17], lm[4]) > dist(lm[17], lm[2]) * 1.2;
+
+  const flatHand   = indexExt && midExt && ringExt && pinkyExt;
+  const fist       = !indexExt && !midExt && !ringExt && !pinkyExt;
+
+  return { indexExt, midExt, ringExt, pinkyExt, thumbExt, flatHand, fist };
+}
+
+function setFeedback(state, msg) {
+  const el = document.getElementById('feedbackBadge');
+  el.className = 'feedback ' + state;
+  if (state === 'waiting')  el.innerHTML = `<i class="fa-solid fa-hand-paper"></i> ${msg || 'Show your hand to sign the highlighted word'}`;
+  if (state === 'correct')  el.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${msg || 'Word Matched!'}`;
+}
+
+// MediaPipe Setup
+const videoEl  = document.getElementById('camVideo');
+const canvasEl = document.getElementById('camCanvas');
+const ctx      = canvasEl.getContext('2d');
+const overlay  = document.getElementById('loadOverlay');
+let trackerReady = false;
+let successHoldTimer = 0; // Debounce so it doesn't instantly flip
+
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } })
+    .then(stream => { videoEl.srcObject = stream; videoEl.play(); overlay.querySelector('div:last-child').textContent = 'Loading AI tracker...'; })
+    .catch(err => { overlay.innerHTML = `<span>Error: ${err.message}</span>`; });
+}
+
+const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
+hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.6, minTrackingConfidence: 0.6 });
+
+hands.onResults(results => {
+  if (!trackerReady) {
+    trackerReady = true;
+    overlay.classList.add('hidden');
+    setTimeout(() => { overlay.style.display = 'none'; }, 450);
+  }
+
+  canvasEl.width  = videoEl.videoWidth  || 640;
+  canvasEl.height = videoEl.videoHeight || 480;
+  ctx.save();
+  ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+  if (results.multiHandLandmarks && results.multiHandLandmarks[0]) {
+    const lm = results.multiHandLandmarks[0];
+    ctx.strokeStyle = '#2DD4BF'; ctx.lineWidth = 3; 
+    // Basic drawing simulation or full draw
+    drawConnectors(ctx, lm, HAND_CONNECTIONS, { color: 'rgba(255,255,255,0.85)', lineWidth: 3 });
+    drawLandmarks(ctx, lm, { color: '#0D9488', fillColor: '#fff', lineWidth: 2, radius: 4 });
+
+    if (!sentenceCompleted) {
+      const fingerState = getFingerState(lm);
+      const isCorrect = SENTENCES[currSentence].words[currWord].check(fingerState);
+      
+      if (isCorrect) {
+        successHoldTimer++;
+        setFeedback('correct', 'Hold it...');
+        if(successHoldTimer > 15) { // Roughly 0.5s at 30fps
+          successHoldTimer = 0;
+          markWordComplete();
+        }
+      } else {
+        successHoldTimer = 0;
+        setFeedback('waiting');
+      }
+    }
+  } else {
+    successHoldTimer = 0;
+    if(!sentenceCompleted) setFeedback('waiting');
+  }
+  ctx.restore();
+});
+
+const mpCamera = new Camera(videoEl, { onFrame: async () => { await hands.send({ image: videoEl }); }, width: 640, height: 480 });
+videoEl.addEventListener('loadedmetadata', () => mpCamera.start().catch(() => {}), { once: true });
+
+// Initialize
+loadSentence(0);
+</script>
+</body>
+</html>
